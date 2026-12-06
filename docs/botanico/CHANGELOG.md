@@ -216,3 +216,4 @@
 - Emblemas das abas (feitos no ChatGPT) convertidos para WebP e instalados em `/config/www/casa-botanica/emblemas/`
   (redondos 192 px no cabeçalho; faixas 768×192 guardadas). Aplicados no cabeçalho de 11 abas.
   Início e Natal ficaram de fora (cabeçalho especial) até o Theo decidir.
+- Aba Início: nova seção "Todas as áreas" com 12 botões retangulares (faixas) que levam a cada aba.
