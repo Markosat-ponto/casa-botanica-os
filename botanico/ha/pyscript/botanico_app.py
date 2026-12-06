@@ -284,6 +284,59 @@ def _persistir_auditoria(qtd_antes):
                                            ultimo["resumo"]))[:254])
 
 
+_PEDIU_CODIGO = {}    # remetente -> epoch do último pedido de código
+PEDIR_CODIGO_INTERVALO_H = 6
+TEXTO_PEDE_CODIGO_WHATSAPP = (
+    "Oi! Aqui é o Botânico 🌿, assistente da Casa Botânica. "
+    "Se você está hospedado com a gente, me manda o código da reserva do "
+    "Airbnb (começa com HM) ou o código de acesso do portal que eu te ajudo "
+    "na hora. Se precisar sair e o portão não abrir, já avisei o anfitrião.")
+
+
+def _quartos_com_final(cad, agora, remetente):
+    """Quartos cuja reserva ativa tem os 4 últimos dígitos iguais aos do
+    remetente (dado do calendário do Airbnb). Só indício: não verifica."""
+    dig = "".join([c for c in str(remetente) if c.isdigit()])
+    achados = []
+    for quarto in QUARTOS:
+        d = task.executor(_ler_json, _arq(quarto)) or {}
+        if d.get("tel_final") and dig.endswith(str(d["tel_final"])):
+            achados.append(quarto)
+    return achados
+
+
+def _pedir_codigo_a_desconhecido(bot, remetente, texto):
+    """Número fora do cadastro escreveu enquanto há hóspede na casa (estadia
+    ou janela de saída): responde pedindo o código (sem revelar nada) e
+    avisa o Theo na hora. Fora de estadia continua em silêncio.
+    Retorna True se respondeu."""
+    agora = datetime.now()
+    if not bot.cad.ativas_ou_em_suporte(agora):
+        return False
+    if _theo_atendendo(remetente):
+        return False
+    ult = _PEDIU_CODIGO.get(remetente, 0)
+    if time.time() - ult < PEDIR_CODIGO_INTERVALO_H * 3600:
+        return False
+    _PEDIU_CODIGO[remetente] = time.time()
+    _ENVIADAS[remetente] = (TEXTO_PEDE_CODIGO_WHATSAPP, time.time())
+    try:
+        service.call("whatsapp", "send_message", target=remetente,
+                     message=TEXTO_PEDE_CODIGO_WHATSAPP)
+    except Exception as e:
+        log.error("Botânico: falha ao pedir código no WhatsApp: %s" % e)
+        return False
+    provavel = _quartos_com_final(bot.cad, agora, remetente)
+    dica = (" Final do número bate com a reserva do %s." %
+            " e ".join([q.title() for q in provavel])) if provavel else ""
+    MundoHA().notificar_theo(
+        "WhatsApp de número não cadastrado durante estadia.%s\n"
+        "Mensagem: %s\nPedi o código da reserva para identificar. Se for "
+        "hóspede querendo sair, abra pelo Smart Life ou controle." %
+        (dica, str(texto)[:200]), urgente=True)
+    return True
+
+
 @event_trigger("botanico_mensagem")
 def botanico_mensagem(canal=None, remetente=None, texto=None, **kw):
     if not canal or not remetente or not texto:
@@ -304,9 +357,15 @@ def botanico_mensagem(canal=None, remetente=None, texto=None, **kw):
                                        datetime.now()) is not None
         traz_codigo = bool(guests.extrair_codigo_reserva(texto))
         if not (ja_verificado or conhecido or traz_codigo):
-            _AUD.registrar(datetime.now().isoformat(timespec="seconds"),
-                           "ignorado", "whatsapp",
-                           "mensagem de número que não é hóspede atual")
+            if _pedir_codigo_a_desconhecido(bot, remetente, texto):
+                _AUD.registrar(datetime.now().isoformat(timespec="seconds"),
+                               "identificacao", "whatsapp:" + remetente,
+                               "número não cadastrado: pedi o código e "
+                               "avisei o Theo")
+            else:
+                _AUD.registrar(datetime.now().isoformat(timespec="seconds"),
+                               "ignorado", "whatsapp",
+                               "mensagem de número que não é hóspede atual")
             _persistir_auditoria(n)
             return
     if canal == "whatsapp":
@@ -388,6 +447,10 @@ def _snapshot_quarto(quarto, cal):
         m = _re.search(r"details/(HM[A-Z0-9]+)", str(e.get("description", "")))
         if m:
             dados["codigo_reserva_hash"] = guests.hash_codigo(m.group(1), _SAL)
+        f = _re.search(r"Last 4 Digits\)?:\s*(\d{4})",
+                       str(e.get("description", "")))
+        if f:
+            dados["tel_final"] = f.group(1)   # só indício, nunca prova
         dados["quarto"] = quarto
         dados["id"] = quarto + ":" + ini[:10]
     # painel antigo (só Oliva, helpers do HA) — mantido por compatibilidade

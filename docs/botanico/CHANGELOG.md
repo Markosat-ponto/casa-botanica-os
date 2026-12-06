@@ -1,5 +1,21 @@
 # Changelog — Botânico
 
+## 2026-12-06 — hóspede sem resposta no WhatsApp e acesso cortado na saída
+
+- Caso real: o acesso do portal acabou no check-out e o hóspede escreveu no
+  WhatsApp; o Botânico ficou calado porque o número não estava cadastrado.
+- Botânico: número não cadastrado que escreve **enquanto há hóspede na
+  casa** (estadia ou janela de saída) recebe um pedido do código da reserva
+  ou do código de acesso (sem revelar nada) e o Theo é avisado na hora. No
+  máximo uma vez a cada 6 h por número. Fora de estadia, continua em
+  silêncio. Os 4 últimos dígitos do telefone da reserva (calendário) servem
+  só como indício no aviso ao Theo.
+- Aviso urgente ao Theo quando o portal expira ou encerra o acesso de um
+  quarto (automação nova no HA).
+- Portal (tarefa para o Codex/Claude local): modo saída (1 abrir + 1 fechar
+  após o fim do acesso), nunca cortar antes do check-out, botão do Theo para
+  prorrogar a saída sem trocar senha, registro de tentativas recusadas.
+
 ## 2026-11-28 — portão: diagnóstico e avisos falsos
 
 - Vigia + IA (aprovado pelo Theo; OpenAI, pago por uso): a cada aviso a IA
