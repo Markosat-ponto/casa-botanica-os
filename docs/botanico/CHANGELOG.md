@@ -22,6 +22,8 @@
   - prorrogar saída sem trocar senha nem derrubar sessão: serviço
     pyscript.<quarto>_portal_prorrogar_saida e cartão "Prorrogar saída do
     hóspede" na aba HÓSPEDE do painel Casa Botânica.
+  - Visual aprovado pelo Theo: bloco "Saída" logo abaixo do Botânico, aviso
+    piscando (backup em /config/botanico/backup_portal_20261206b).
   - Ainda não testado com hóspede/portão reais; registro de tentativas
     recusadas fica para depois.
 
