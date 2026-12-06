@@ -213,3 +213,6 @@
 - Cabeçalho da aba em vidro com emblema provisório (chave + folha), até chegarem os emblemas do ChatGPT.
 - "Prorrogar saída" e "Alertas de reserva" viraram um display único: relógio estilo LCD por quarto,
   botão PRORROGAR com confirmação, alerta de reserva piscando (toque = "vi a reserva", segurar = detalhes).
+- Emblemas das abas (feitos no ChatGPT) convertidos para WebP e instalados em `/config/www/casa-botanica/emblemas/`
+  (redondos 192 px no cabeçalho; faixas 768×192 guardadas). Aplicados no cabeçalho de 11 abas.
+  Início e Natal ficaram de fora (cabeçalho especial) até o Theo decidir.
