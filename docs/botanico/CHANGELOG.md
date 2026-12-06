@@ -206,3 +206,10 @@
 - Adaptador pyscript e pacote HA escritos — **não instalados**.
 - Documentação em `docs/botanico/`.
 - Nenhuma alteração em produção (HA ou site).
+
+## 06/12/2026 — Painel: aba Gestão de Hóspede no estilo vidro (A+B)
+- Cartões de acesso Oliva/Terracota: fundo vidro na cor de cada quarto + logo do quarto
+  (patch `manutencao/zz_cartoes_vidro.py`, backup em `/config/botanico/backup_dash_20261206/`).
+- Cabeçalho da aba em vidro com emblema provisório (chave + folha), até chegarem os emblemas do ChatGPT.
+- "Prorrogar saída" e "Alertas de reserva" viraram um display único: relógio estilo LCD por quarto,
+  botão PRORROGAR com confirmação, alerta de reserva piscando (toque = "vi a reserva", segurar = detalhes).
