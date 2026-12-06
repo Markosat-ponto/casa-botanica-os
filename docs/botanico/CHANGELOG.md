@@ -12,9 +12,18 @@
   só como indício no aviso ao Theo.
 - Aviso urgente ao Theo quando o portal expira ou encerra o acesso de um
   quarto (automação nova no HA).
-- Portal (tarefa para o Codex/Claude local): modo saída (1 abrir + 1 fechar
-  após o fim do acesso), nunca cortar antes do check-out, botão do Theo para
-  prorrogar a saída sem trocar senha, registro de tentativas recusadas.
+- Portal do hóspede (Oliva e Terracota), corrigido pelo Claude direto no HA
+  (backup dos 4 arquivos em /config/botanico/backup_portal_20261206):
+  - causa do corte antes das 11h: a sessão do hóspede expirava 12 h depois
+    do login (ex.: entrou 22h50 → perdia o acesso 10h50). Agora a sessão
+    vale até o fim da estadia e da janela de ajuda;
+  - modo saída: depois do fim do acesso, o hóspede continua logado e vê
+    "Abrir portão para sair" (1 vez) e depois "Fechar portão" (1 vez);
+  - prorrogar saída sem trocar senha nem derrubar sessão: serviço
+    pyscript.<quarto>_portal_prorrogar_saida e cartão "Prorrogar saída do
+    hóspede" na aba HÓSPEDE do painel Casa Botânica.
+  - Ainda não testado com hóspede/portão reais; registro de tentativas
+    recusadas fica para depois.
 
 ## 2026-11-28 — portão: diagnóstico e avisos falsos
 
