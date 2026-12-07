@@ -33,6 +33,10 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   (satélite `assist_satellite.tvbox_5g_0117_voice_assistant_satelite_assist`,
   assistente "BOTANICO — legado protegido", palavra "Hey Jarvis"). A tela da
   sala segue esse satélite. APK fica em `/local/ava.apk` (pyscript zz_ava_apk).
+  **Decisão: NÃO ativar "Permitir que o dispositivo execute ações do Home
+  Assistant"** para o Ava (app da comunidade com root poderia chamar qualquer
+  serviço, inclusive o portão). A voz funciona sem isso; perdem-se só extras
+  do Ava (volume, previsão na tela, atalhos).
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico
