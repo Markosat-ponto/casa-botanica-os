@@ -20,7 +20,10 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   login e sem botão nenhum.
 - TV Box: o "Launch on Boot" do Fully **não** abre o app sozinho ao ligar
   (testado 07/12). Solução grátis: Fully como app de tela inicial (Home).
-- TV Box: Theo ligou um **microfone USB** nela em 07/12 para testar voz.
+- TV Box: Theo ligou um **microfone USB** nela em 07/12. **Funciona**: a busca
+  por voz do Google na TV Box escutou (o microfone foi ativado nas configurações).
+- TV Box tem **Play Store**. Theo usa **mouse e teclado** nela (não controle);
+  a tecla Windows faz papel de botão Home.
 - Candidato a app de voz na TV Box: **Ava (fork knoop7)**, satélite de voz
   do Home Assistant via ESPHome, com suporte declarado a Android antigo
   (API 21+). App da comunidade, não oficial; instalar por APK do GitHub.
