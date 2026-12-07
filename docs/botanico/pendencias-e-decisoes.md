@@ -64,6 +64,9 @@ fotocélula (a maioria tem) e se já existe uma instalada e não ligada.
       (impressora) para ligar a TV Box ao monitor Samsung (imagem + câmera/microfone/som).
 - [ ] Depois: ligar o computador do Home Assistant (All in one) por cabo de rede. Theo tem cabo;
       deixado para depois (08/12).
+- [ ] Palavra de ativação "Ei Botânico" no lugar de "Hey Jarvis" (pedido do Theo). Não existe modelo
+      pronto; o Ava Pro aceita modelo próprio microWakeWord (.tflite + .json) pela Biblioteca de palavras.
+      Treinar de graça (amostras sintéticas Piper pt-BR) **depois** que a voz funcionar de ponta a ponta.
 
 ## Próximas fases (para o próximo agente)
 
