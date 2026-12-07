@@ -18,6 +18,13 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   com Fully Kiosk instalado e **sem** Fully PLUS. Hoje é só tela: mostra
   `/local/botanico-tela/index.html` (mascote, hora, data, clima), sem
   login e sem botão nenhum.
+- TV Box: o "Launch on Boot" do Fully **não** abre o app sozinho ao ligar
+  (testado 07/12). Solução grátis: Fully como app de tela inicial (Home).
+- TV Box: Theo ligou um **microfone USB** nela em 07/12 para testar voz.
+- Candidato a app de voz na TV Box: **Ava (fork knoop7)**, satélite de voz
+  do Home Assistant via ESPHome, com suporte declarado a Android antigo
+  (API 21+). App da comunidade, não oficial; instalar por APK do GitHub.
+  O Ava original (brownard) exige Android 8, não serve.
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico
