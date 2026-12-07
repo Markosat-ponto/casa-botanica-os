@@ -5,6 +5,8 @@
  * reagindo ao satélite de voz, com relógio, data e clima.
  * Só exibe: não tem botões nem aciona nada na casa.
  *
+ * Funciona na horizontal e na vertical (troca o layout sozinho pela orientação da tela).
+ *
  * Uso (dashboard tela-botanico, view panel):
  *   type: custom:botanico-tela-card
  *   satellite: assist_satellite.sala_de_estar_assistente_sala_assist_satellite
@@ -101,6 +103,23 @@ class BotanicoTelaCard extends HTMLElement {
 .estado{min-height:5vh;margin-top:3vh;font-size:3.4vh;color:var(--cor,#b7e36b);letter-spacing:.04em;transition:opacity .4s}
 .estado:empty{opacity:0}
 .dica{position:absolute;right:3vw;bottom:3vh;font-size:1.9vh;color:#7f8b63;letter-spacing:.08em}
+/* Monitor na vertical: informações em cima, mascote embaixo (automático pela orientação). */
+@media (orientation:portrait){
+  .palco{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .info{align-items:center;text-align:center;padding:6vh 6vw 0;gap:1.4vh}
+  .nome{font-size:1.6vh}
+  .hora{font-size:13vh}
+  .data{font-size:2.4vh}
+  .clima{justify-content:center;margin-top:.6vh}
+  .temp{font-size:4.6vh}
+  .cond{font-size:2.1vh}
+  .estado{margin-top:1.2vh;font-size:2.4vh;min-height:3.4vh}
+  .mascote{grid-row:2;min-height:0;padding-top:3vh}
+  .info{grid-row:1}
+  .botanico-mascot{height:97%;max-width:96vw}
+  .marca{width:7vw;height:7vw;font-size:3.6vw}
+  .dica{display:none}
+}
 @media (prefers-reduced-motion:reduce){.corpo,.aura,.marca{animation:none!important}}
 </style>
 <div class="tela">
