@@ -13,6 +13,7 @@
 - Versão leve em `/local/botanico-tela/index.html`: mesma arte e animações, horizontal e vertical, sem login e sem nenhum controle da casa.
 - `zz_tela_sala_estado.py` grava `/config/www/botanico-tela/estado.json` com só o estado do satélite de voz e o clima (nada sensível); a página lê esse arquivo a cada segundo.
 - Com isso a TV Box não precisa de usuário do Home Assistant.
+- A página calcula a hora de Brasília (UTC-3) sozinha, sem depender do fuso da TV Box (que estava em Portugal e mostrava 3h a mais).
 
 ## 2026-12-07 — Tela da Sala (TV Box com Fully Kiosk)
 
