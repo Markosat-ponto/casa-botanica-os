@@ -1,5 +1,12 @@
 # Changelog — Botânico
 
+## 2026-12-07 — Tela da Sala, versão leve (TV Box antiga)
+
+- A TV Box (Android 7.1.2, WebView Chrome 55) não roda o painel atual do Home Assistant ("navegador não suportado").
+- Versão leve em `/local/botanico-tela/index.html`: mesma arte e animações, horizontal e vertical, sem login e sem nenhum controle da casa.
+- `zz_tela_sala_estado.py` grava `/config/www/botanico-tela/estado.json` com só o estado do satélite de voz e o clima (nada sensível); a página lê esse arquivo a cada segundo.
+- Com isso a TV Box não precisa de usuário do Home Assistant.
+
 ## 2026-12-07 — Tela da Sala (TV Box com Fully Kiosk)
 
 - Dashboard `tela-botanico` (view `sala`, tipo panel, fora da barra lateral, não exige admin) com o cartão `custom:botanico-tela-card`.
