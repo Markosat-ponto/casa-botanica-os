@@ -9,7 +9,7 @@ Copia para /config/www/botanico-tela/:
 Não apaga nada. Resultado em pyscript.tela_sala.
 """
 
-REPO = "https://raw.githubusercontent.com/Markosat-ponto/casa-botanica-os/8c2bfbced2b2a79dd3f3b028f9d870421efee3af/"
+REPO = "https://raw.githubusercontent.com/Markosat-ponto/casa-botanica-os/2fd5bef425043eef0bc138eea3c9613e2234e850/"
 AGENTE = "http://local-botanico-agent:8099/assets/botanico/"
 
 

@@ -3,6 +3,7 @@
 ## 2026-12-07 — Tela da Sala (TV Box com Fully Kiosk)
 
 - Dashboard `tela-botanico` (view `sala`, tipo panel, fora da barra lateral, não exige admin) com o cartão `custom:botanico-tela-card`.
+- Funciona na horizontal e na vertical (o layout troca sozinho pela orientação da tela).
 - Cartão só de exibição: mascote de corpo inteiro (mesmas cores e animações do Agente Central) reagindo ao satélite de voz da sala (ouvindo / pensando / falando / voz desconectada), relógio, data e clima. Sem botões. Escurece das 23h às 6h e se desloca alguns pixels para não marcar a tela.
 - Arquivos em `/config/www/botanico-tela/` instalados por `zz_tela_sala_instalar.py` (estado `pyscript.tela_sala`). A arte do Agente Central não pode ser copiada pela rede interna (403), então a tela usa a arte oficial do repositório.
 - A interface do Agente Central (ingress) exige usuário admin; por isso ela não é usada na TV Box.
