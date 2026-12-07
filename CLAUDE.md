@@ -48,6 +48,9 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
 
 ## Plano combinado: voz do Botânico
 
+**"Totem"** = como o Theo chama esse ponto do Botânico na sala: tela com o mascote
+que ouve e fala com ele e com hóspedes. Hoje o totem é a TV da sala + TV Box + microfone USB + Ava.
+
 O Botânico vai ouvir e falar por um **monitor que o Theo já tem, com webcam
 e microfone**. O monitor fica ligado a um **celular Android velho ou a uma
 TV Box**, que vira a "cabeça" do Botânico: tela com o mascote, microfone e
