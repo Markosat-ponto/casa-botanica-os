@@ -24,7 +24,8 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   por voz do Google na TV Box escutou (o microfone foi ativado nas configurações).
 - TV Box tem **Play Store**. Theo usa **mouse e teclado** nela (não controle);
   a tecla Windows faz papel de botão Home.
-- Candidato a app de voz na TV Box: **Ava (fork knoop7)**, satélite de voz
+- Candidato a app de voz na TV Box: **Ava Pro (knoop7/Ava-Pro, v0.7.8, APK
+  único `Ava-0.7.8-release.apk`, Android 5 a 16)**, satélite de voz
   do Home Assistant via ESPHome, com suporte declarado a Android antigo
   (API 21+). App da comunidade, não oficial; instalar por APK do GitHub.
   O Ava original (brownard) exige Android 8, não serve.
