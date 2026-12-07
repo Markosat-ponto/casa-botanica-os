@@ -72,6 +72,10 @@ Ainda falta:
 - Testes na casa: silenciosos, sem voz e sem som.
 - Sem serviços pagos. Exceção aprovada: análise de foto da OpenAI no Vigia.
 - Não supor que há hóspede ou não: perguntar quando importar.
+- **Hóspede usa a casa normalmente** (decisão do Theo, 07/12): luz da sala, do quarto,
+  do banheiro e aparelhos comuns são livres para o hóspede, por voz ou mensagem.
+  Travas só no que o Theo pediu: portão/porta (cachorros), dinheiro, regras da casa,
+  permissões do próprio Botânico. **Não inventar proteção extra além disso.**
 
 ## Onde está o resto
 
