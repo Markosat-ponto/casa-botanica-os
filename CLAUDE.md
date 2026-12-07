@@ -61,10 +61,10 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   Para voltar ao mascote use `am start -a android.intent.action.MAIN -c android.intent.category.HOME`.
   Com o Fully como tela inicial, apertar Home/tecla Windows no próprio Fully abre "Switch Kiosk Mode off?":
   resposta é sempre **NO** (YES devolve a tela inicial de fábrica).
-- **A TV Box da sala é só para TESTE** (Theo comprou em 06/12 numa feira por R$40). Perder ela não
-  é grave. O totem definitivo vai ser o **monitor guardado no quarto**, que tem webcam, microfone,
-  entrada de rede, HDMI e USB. A TV Box tem entrada de rede (cabo). Chip Wi-Fi da TV Box: SSV6x5x
-  (mal suportado no Linux/Armbian). Theo **não quer comprar celular**: não sugerir compra.
+- **A TV Box (R$40, comprada 06/12) é a cabeça DEFINITIVA do totem, se der certo.** Está na TV da sala
+  só durante o teste; depois vai ligada ao **monitor do quarto** (webcam, microfone, entrada de rede,
+  HDMI, USB). Não arriscar estragar a TV Box. A TV Box tem entrada de rede (cabo). Chip Wi-Fi: SSV6x5x
+  (mal suportado no Linux/Armbian). Theo **não quer comprar nada** (nem celular): não sugerir compra.
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico
