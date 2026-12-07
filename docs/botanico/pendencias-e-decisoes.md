@@ -60,6 +60,10 @@ fotocélula (a maioria tem) e se já existe uma instalada e não ligada.
 - [ ] Decidir sobre PMS parceiro do Airbnb (custo) ou ficar com mensagens
       programadas + canal próprio.
 - [ ] Confirmar se a integração de WhatsApp é a API oficial.
+- [ ] Totem: comprar adaptador DVI-D 24+1 macho → HDMI fêmea (escolhido 08/12) e cabo USB A-B
+      (impressora) para ligar a TV Box ao monitor Samsung (imagem + câmera/microfone/som).
+- [ ] Depois: ligar o computador do Home Assistant (All in one) por cabo de rede. Theo tem cabo;
+      deixado para depois (08/12).
 
 ## Próximas fases (para o próximo agente)
 
