@@ -50,6 +50,10 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   (abre sozinho ao ligar); desativados (reversível com `pm enable`): Google voz (katniss, disputava o
   microfone), atualizador Adups FOTA, stresstest, loja Flymarket. YouTube e Play Store mantidos.
   TV Box é rk322x com ~1 GB de RAM real. Usar ADB antes de pedir qualquer clique ao Theo.
+  Mesmo com Fully como tela inicial, ao ligar a TV Box abre o launcher de fábrica; a automação
+  "TV Box da sala: voltar para a tela do Botânico" traz o Fully após 2 min. O Ava não liga sozinho
+  após reiniciar (07/12, a verificar). Comandos ADB pelo HA caem com mais de ~9 s: manter curtos.
+  RAM no limite (~40 MB livres): a TV Box já reiniciou sozinha uma vez em 07/12.
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico
