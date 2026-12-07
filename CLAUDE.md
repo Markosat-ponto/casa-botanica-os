@@ -8,9 +8,10 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
 
 ## Equipamentos (confirmado pelo Theo)
 
-- **"Auione"** = o computador **all-in-one da Positivo** onde roda o
-  Home Assistant OS.
-- **Satélite de voz no Auione NÃO funciona.** Funciona um pouco e para. Isso
+- **All in one (PC Positivo)** = o computador onde roda o Home Assistant OS.
+  O Theo fala por voz e a transcrição costuma sair "Auione" ou "Albione":
+  é este computador.
+- **Satélite de voz no All in one NÃO funciona.** Funciona um pouco e para. Isso
   acontece há quase um ano. **Não propor, não testar e não "consertar" esse
   satélite de novo.** Não sugerir falar com o Botânico por ele.
 - **TV Box da sala:** Android 7.1.2, navegador interno antigo (Chrome 55),
