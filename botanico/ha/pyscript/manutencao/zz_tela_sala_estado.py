@@ -5,7 +5,7 @@ estado do satélite de voz da sala e clima. Nada sensível: o arquivo fica
 acessível na rede local sem login, para a TV Box (navegador antigo) ler.
 """
 
-SATELITE = "assist_satellite.sala_de_estar_assistente_sala_assist_satellite"
+SATELITE = "assist_satellite.tvbox_5g_0117_voice_assistant_satelite_assist"  # Ava na TV Box (07/12)
 CLIMA = "weather.forecast_casa"
 
 
