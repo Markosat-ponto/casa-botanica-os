@@ -1,5 +1,13 @@
 # Changelog — Botânico
 
+## 2026-12-06 — Satélite de voz da sala: correção de queda em loop
+
+- Sintoma: Botânico de voz "enrolado", respondendo outra coisa; varanda ligou/desligou/ligou (20:13–20:14).
+- Causa: app Assist Satellite (v1.1.18, atualizado automaticamente) caía a cada ~4 s — a API de periféricos não conseguia abrir sua porta interna (já em uso). O áudio era cortado no meio das frases e o agente recebia pedaços de fala.
+- Correção: `disable_peripheral_api: true` (não usamos botão/LED externo) e `auto_update: false` no app; reinício do app. Satélite conectado e estável.
+- Reversão: voltar `disable_peripheral_api` para `false` e `auto_update` para `true` na aba Configuração do app.
+- Observação: o desligamento da varanda às 20:58 não veio do Botânico (sem contexto de usuário).
+
 ## 2026-12-06 — hóspede sem resposta no WhatsApp e acesso cortado na saída
 
 - Caso real: o acesso do portal acabou no check-out e o hóspede escreveu no
