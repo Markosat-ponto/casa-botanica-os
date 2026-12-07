@@ -57,6 +57,8 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   **NUNCA usar `input tap` por ADB nesta TV Box:** derruba o sistema (NullPointerException no
   InputManager do system_server) e ela reinicia. Foi isso que causou os 2 reinícios de 07/12.
   Para voltar ao mascote use `am start -a android.intent.action.MAIN -c android.intent.category.HOME`.
+  Com o Fully como tela inicial, apertar Home/tecla Windows no próprio Fully abre "Switch Kiosk Mode off?":
+  resposta é sempre **NO** (YES devolve a tela inicial de fábrica).
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico
