@@ -156,7 +156,8 @@ body{color:#e9efd6;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-ser
       try { e = JSON.parse(x.responseText); } catch (err) { erro(); return; }
       falhas = 0;
       var sat = e.satelite || "";
-      aplicar(MAPA[sat] || ((sat === "unavailable" || sat === "unknown" || !sat) ? "offline" : "rest"));
+      // sem aviso de "voz desconectada": a tela funciona sem o satélite
+      aplicar(MAPA[sat] || "rest");
       $("temp").textContent = (e.temperatura === null || e.temperatura === undefined) ? "" : Math.round(e.temperatura) + "°";
       $("cond").textContent = COND[e.clima] || "";
     };
@@ -167,7 +168,6 @@ body{color:#e9efd6;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-ser
 
   function erro() {
     falhas++;
-    if (falhas >= 10) aplicar("offline");
   }
 
   relogio();
