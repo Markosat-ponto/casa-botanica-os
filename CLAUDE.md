@@ -65,6 +65,12 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   só durante o teste; depois vai ligada ao **monitor do quarto, Samsung antigo** (webcam, microfone, entrada de rede,
   HDMI, USB). Não arriscar estragar a TV Box. A TV Box tem entrada de rede (cabo). Chip Wi-Fi: SSV6x5x
   (mal suportado no Linux/Armbian). Theo **não quer comprar nada** (nem celular): não sugerir compra.
+- **Monitor do totem (fotos 07/12):** Samsung SyncMaster com câmera 1.3M, MIC e alto-falantes embutidos
+  (modelo exato não confirmado; parece da linha 2263DX). Entradas atrás: HDMI (afundado, carcaça colada),
+  **DVI IN**, RGB IN (VGA) e **USB tipo B** (sobe para o computador); na lateral: fone, MIC e 2 USB.
+  O monitor liga e mostra o menu ("Verif. cabo de sinal"). Plano: imagem por **HDMI→DVI** (cabo/adaptador
+  passivo) e **cabo USB A-B (tipo impressora)** da TV Box ao monitor para câmera, microfone e som
+  (a reconhecer no Android 7, a testar). DVI não leva áudio; o som iria pelo USB.
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico
