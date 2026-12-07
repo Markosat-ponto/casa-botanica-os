@@ -122,10 +122,18 @@ body{color:#e9efd6;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-ser
 
   function dois(n) { return (n < 10 ? "0" : "") + n; }
 
+  // Hora de Brasília (UTC-3, sem horário de verão) calculada aqui, sem depender
+  // do fuso configurado na TV Box (que estava em Portugal e mostrava 3h a mais).
+  function agora() {
+    var b = new Date(Date.now() - 3 * 3600000);
+    return { h: b.getUTCHours(), m: b.getUTCMinutes(), dia: b.getUTCDay(),
+             data: b.getUTCDate(), mes: b.getUTCMonth() };
+  }
+
   function relogio() {
-    var d = new Date(), h = d.getHours(), m = d.getMinutes();
+    var d = agora(), h = d.h, m = d.m;
     $("hora").textContent = dois(h) + ":" + dois(m);
-    $("data").textContent = DIAS[d.getDay()] + ", " + d.getDate() + " de " + MESES[d.getMonth()];
+    $("data").textContent = DIAS[d.dia] + ", " + d.data + " de " + MESES[d.mes];
     $("tela").className = (h >= 23 || h < 6) ? "noite" : "";
     // desloca alguns pixels por minuto para não marcar a tela
     var t = "translate(" + ((m % 5) * 3 - 6) + "px," + ((m % 3) * 3 - 3) + "px)";
@@ -176,8 +184,8 @@ body{color:#e9efd6;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-ser
   setInterval(ler, 1000);
   // recarrega a página de madrugada uma vez por dia, para pegar atualizações
   setInterval(function () {
-    var d = new Date();
-    if (d.getHours() === 4 && d.getMinutes() === 0) location.reload();
+    var d = agora();
+    if (d.h === 4 && d.m === 0) location.reload();
   }, 60000);
 })();
 </script>
