@@ -53,7 +53,9 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   Mesmo com Fully como tela inicial, ao ligar a TV Box abre o launcher de fábrica; a automação
   "TV Box da sala: voltar para a tela do Botânico" traz o Fully após 2 min. O Ava não liga sozinho
   após reiniciar (07/12, a verificar). Comandos ADB pelo HA caem com mais de ~9 s: manter curtos.
-  RAM no limite (~40 MB livres).
+  RAM no limite (~40 MB livres). RAM é soldada; a caixa/anúncio mostra números falsos (256 GB etc.).
+  zram de fábrica falhava (lz4 sem suporte); ligado 384 MB com lzo. Automação "TV Box da sala:
+  ligar memória comprimida (zram)" religa após cada reinício.
   **NUNCA usar `input tap` por ADB nesta TV Box:** derruba o sistema (NullPointerException no
   InputManager do system_server) e ela reinicia. Foi isso que causou os 2 reinícios de 07/12.
   Para voltar ao mascote use `am start -a android.intent.action.MAIN -c android.intent.category.HOME`.
