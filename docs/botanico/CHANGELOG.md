@@ -1,5 +1,12 @@
 # Changelog — Botânico
 
+## 2026-12-07 — Voz pela TV Box da sala (Ava Pro)
+
+- App Ava Pro (knoop7, 0.7.8) instalado na TV Box com microfone USB; adicionado ao Home Assistant pela integração ESPHome.
+- Assistente: "BOTANICO — legado protegido"; palavra de ativação "Hey Jarvis".
+- `zz_tela_sala_estado.py` passa a seguir esse satélite: o mascote da tela reage à voz.
+- `zz_ava_apk.py` deixa o instalador (SHA-256 conferido) em `/local/ava.apk`.
+
 ## 2026-12-07 — Tela da Sala, versão leve (TV Box antiga)
 
 - A TV Box (Android 7.1.2, WebView Chrome 55) não roda o painel atual do Home Assistant ("navegador não suportado").

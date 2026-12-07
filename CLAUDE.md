@@ -29,6 +29,10 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   do Home Assistant via ESPHome, com suporte declarado a Android antigo
   (API 21+). App da comunidade, não oficial; instalar por APK do GitHub.
   O Ava original (brownard) exige Android 8, não serve.
+- **07/12: Ava Pro instalado na TV Box e adicionado ao Home Assistant**
+  (satélite `assist_satellite.tvbox_5g_0117_voice_assistant_satelite_assist`,
+  assistente "BOTANICO — legado protegido", palavra "Hey Jarvis"). A tela da
+  sala segue esse satélite. APK fica em `/local/ava.apk` (pyscript zz_ava_apk).
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico
