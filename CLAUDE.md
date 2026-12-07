@@ -63,6 +63,10 @@ Ainda falta:
 
 ## Regras de trabalho com o Theo
 
+- **Regra de ouro (Theo, 07/12): se a IA consegue fazer, ela faz.** Antes de passar
+  passo a passo ao Theo, verificar se dá para fazer daqui (Home Assistant, ADB, integrações).
+  Só pedir ao Theo o que for fisicamente impossível de fazer de longe.
+- Hóspede tem **Wi-Fi próprio, separado** da rede da casa (TV Box, Home Assistant).
 - Theo é leigo: fazer por ele. Quando só ele puder fazer, dar o passo a passo
   clique por clique.
 - Pedir confirmação só para: apagar de vez, gastar dinheiro, enviar mensagem
