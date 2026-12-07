@@ -1,0 +1,51 @@
+# Memória do projeto BOTÂNICO — ler antes de qualquer coisa
+
+Arquivo lido automaticamente pelo Claude Code ao abrir este repositório.
+Serve para nenhuma IA (Claude, Codex, ChatGPT) fazer o Theo repetir o que já
+foi decidido. Atualize aqui sempre que algo for combinado.
+**Repositório público:** nada de senha, token, código de acesso, telefone,
+endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
+
+## Equipamentos (confirmado pelo Theo)
+
+- **"Auione"** = o computador **all-in-one da Positivo** onde roda o
+  Home Assistant OS.
+- **Satélite de voz no Auione NÃO funciona.** Funciona um pouco e para. Isso
+  acontece há quase um ano. **Não propor, não testar e não "consertar" esse
+  satélite de novo.** Não sugerir falar com o Botânico por ele.
+- **TV Box da sala:** Android 7.1.2, navegador interno antigo (Chrome 55),
+  com Fully Kiosk instalado e **sem** Fully PLUS. Hoje é só tela: mostra
+  `/local/botanico-tela/index.html` (mascote, hora, data, clima), sem
+  login e sem botão nenhum.
+- Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
+
+## Plano combinado: voz do Botânico
+
+O Botânico vai ouvir e falar por um **monitor que o Theo já tem, com webcam
+e microfone**. O monitor fica ligado a um **celular Android velho ou a uma
+TV Box**, que vira a "cabeça" do Botânico: tela com o mascote, microfone e
+voz no mesmo lugar. O monitor provavelmente fica **na vertical**.
+
+Ainda falta:
+1. Ver se o celular velho ou a TV Box roda um app de satélite de voz do
+   Home Assistant (Android 7 é limite). Testar antes de comprar qualquer coisa.
+2. Definir qual aparelho vai no monitor.
+
+## Regras de trabalho com o Theo
+
+- Theo é leigo: fazer por ele. Quando só ele puder fazer, dar o passo a passo
+  clique por clique.
+- Pedir confirmação só para: apagar de vez, gastar dinheiro, enviar mensagem
+  ou publicar em nome dele, acionar portão ou aparelho que afete hóspede
+  (cachorros podem sair), senhas e dados financeiros.
+- Backup antes de mexer no que funciona.
+- Testes na casa: silenciosos, sem voz e sem som.
+- Sem serviços pagos. Exceção aprovada: análise de foto da OpenAI no Vigia.
+- Não supor que há hóspede ou não: perguntar quando importar.
+
+## Onde está o resto
+
+- Decisões e pendências: `docs/botanico/pendencias-e-decisoes.md`
+- Histórico de mudanças: `docs/botanico/CHANGELOG.md`
+- Arquitetura: `docs/botanico/arquitetura.md`
+- Protocolos e permissões: `docs/botanico/protocolos-e-permissoes.md`
