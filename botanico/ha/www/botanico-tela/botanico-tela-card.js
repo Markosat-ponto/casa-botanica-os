@@ -94,7 +94,7 @@ class BotanicoTelaCard extends HTMLElement {
 .nome{font-size:2.2vh;letter-spacing:.55em;color:#a3b36b;font-weight:600}
 .hora{font-size:20vh;line-height:.9;font-weight:200;letter-spacing:-.02em;color:#f2f5e4;
   font-variant-numeric:tabular-nums;text-shadow:0 0 40px #9bb04333}
-.data{font-size:3.6vh;color:#cfd8b4;text-transform:capitalize}
+.data{font-size:3.6vh;color:#cfd8b4}
 .clima{display:flex;align-items:baseline;gap:1.4vw;margin-top:1vh}
 .temp{font-size:7vh;font-weight:300;color:#f2f5e4}
 .cond{font-size:3vh;color:#b9c49a}
@@ -136,6 +136,7 @@ class BotanicoTelaCard extends HTMLElement {
     const bg = new Image();
     bg.onload = () => { this._el.fundo.style.backgroundImage = `url('${bg.src}')`; };
     bg.src = BASE + "superficie-botanica.png";
+    this._tick();
   }
 
   connectedCallback() {
@@ -149,7 +150,8 @@ class BotanicoTelaCard extends HTMLElement {
     if (!this._el) return;
     const d = new Date();
     this._el.hora.textContent = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    this._el.data.textContent = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
+    const dia = DIAS[d.getDay()];
+    this._el.data.textContent = `${dia[0].toUpperCase() + dia.slice(1)}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
     const h = d.getHours(), c = this._cfg || {};
     const noite = c.noite_inicio > c.noite_fim ? (h >= c.noite_inicio || h < c.noite_fim)
       : (h >= c.noite_inicio && h < c.noite_fim);
