@@ -1,7 +1,7 @@
 """Instala a Tela da Sala do BOTÂNICO (07/12/2026, Claude).
 
 Copia para /config/www/botanico-tela/:
-- botanico-tela-card.js (do repositório, versão fixada por commit);
+- botanico-tela-card.js e index.html (versão leve, sem login) do repositório, versão fixada por commit;
 - mascote-corpo-inteiro.webp (arte oficial do repositório, reserva);
 - mascote-corpo-inteiro.png e superficie-botanica.png, copiados do próprio
   app Agente Central pela rede interna do Home Assistant (mesma arte da
@@ -9,7 +9,7 @@ Copia para /config/www/botanico-tela/:
 Não apaga nada. Resultado em pyscript.tela_sala.
 """
 
-REPO = "https://raw.githubusercontent.com/Markosat-ponto/casa-botanica-os/2fd5bef425043eef0bc138eea3c9613e2234e850/"
+REPO = "https://raw.githubusercontent.com/Markosat-ponto/casa-botanica-os/77f8c4910560ffced2c8e3352d35221bbf3e03e0/"
 AGENTE = "http://local-botanico-agent:8099/assets/botanico/"
 
 
@@ -20,6 +20,7 @@ def _instalar(repo, agente):
     os.makedirs(destino, exist_ok=True)
     itens = [
         (repo + "botanico/ha/www/botanico-tela/botanico-tela-card.js", "botanico-tela-card.js"),
+        (repo + "botanico/ha/www/botanico-tela/index.html", "index.html"),
         (repo + "botanico/assets/mascote/botanico_corpo_720.webp", "mascote-corpo-inteiro.webp"),
         (agente + "mascote-corpo-inteiro.png", "mascote-corpo-inteiro.png"),
         (agente + "superficie-botanica.png", "superficie-botanica.png"),
