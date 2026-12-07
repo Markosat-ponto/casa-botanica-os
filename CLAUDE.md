@@ -44,6 +44,12 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   Solução: esperar atualização do HA (2026.12.x) ou do Ava e testar de novo. O Google na TV Box para
   de ouvir enquanto o Ava roda (Android 7 só deixa um app usar o microfone): normal.
 - Tela da sala calcula a hora de Brasília sozinha (fuso da TV Box estava em Portugal).
+- **07/12: Claude entra na TV Box pelo HA** (integração Android Debug Bridge, entidade
+  `media_player.android_tv_*`, serviço `androidtv.adb_command`; a TV Box tem root via `su`).
+  Theo ligou "Internet Adb" nas Opções do desenvolvedor. Feito por ADB: Fully virou a tela inicial
+  (abre sozinho ao ligar); desativados (reversível com `pm enable`): Google voz (katniss, disputava o
+  microfone), atualizador Adups FOTA, stresstest, loja Flymarket. YouTube e Play Store mantidos.
+  TV Box é rk322x com ~1 GB de RAM real. Usar ADB antes de pedir qualquer clique ao Theo.
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico

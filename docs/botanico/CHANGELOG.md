@@ -7,6 +7,13 @@
 - `zz_tela_sala_estado.py` passa a seguir esse satélite: o mascote da tela reage à voz.
 - `zz_ava_apk.py` deixa o instalador (SHA-256 conferido) em `/local/ava.apk`.
 
+## 2026-12-07 — TV Box da sala administrada pelo Home Assistant (ADB)
+
+- Integração Android Debug Bridge adicionada (comandos via `androidtv.adb_command`).
+- Fully Kiosk definido como tela inicial: abre sozinho quando a TV Box liga.
+- Desativados com `pm disable-user` (reversível): `com.google.android.katniss`, `com.adups.fota`,
+  `com.cghs.stresstest`, `com.simple.appstore.flymarket`.
+
 ## 2026-12-07 — Tela da Sala, versão leve (TV Box antiga)
 
 - A TV Box (Android 7.1.2, WebView Chrome 55) não roda o painel atual do Home Assistant ("navegador não suportado").
