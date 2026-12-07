@@ -37,6 +37,13 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   Assistant"** para o Ava (app da comunidade com root poderia chamar qualquer
   serviço, inclusive o portão). A voz funciona sem isso; perdem-se só extras
   do Ava (volume, previsão na tela, atalhos).
+- **07/12: Ava ouve o "Hey Jarvis", mas o áudio depois chega mudo no HA** ("voz detectada sem texto").
+  Causa provável confirmada por versão: bug do **HA 2026.12.0** com o Ava (knoop7/Ava-Pro issue #271:
+  o Ava não envia `volume_multiplier` e o HA multiplica o áudio por zero). Não é o microfone nem a TV Box.
+  Volume do microfone e troca de motor (openWakeWord) não resolveram; motor voltou para microWakeWord.
+  Solução: esperar atualização do HA (2026.12.x) ou do Ava e testar de novo. O Google na TV Box para
+  de ouvir enquanto o Ava roda (Android 7 só deixa um app usar o microfone): normal.
+- Tela da sala calcula a hora de Brasília sozinha (fuso da TV Box estava em Portugal).
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico
