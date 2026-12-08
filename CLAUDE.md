@@ -71,6 +71,8 @@ endereço, Wi-Fi, IP ou detalhe de vulnerabilidade neste arquivo.
   O monitor liga e mostra o menu ("Verif. cabo de sinal"). Plano: imagem por **HDMI→DVI** (cabo/adaptador
   passivo) e **cabo USB A-B (tipo impressora)** da TV Box ao monitor para câmera, microfone e som
   (a reconhecer no Android 7, a testar). DVI não leva áudio; o som iria pelo USB.
+  **08/12: TV Box ligada ao monitor pelo adaptador HDMI→DVI: imagem OK** (mascote aparece). Nessa hora a
+  TV Box só via o receptor sem fio do mouse/teclado no USB (nem microfone USB, nem USB do monitor).
 - Bolinha preta embaixo da TV da sala: não confirmado o que é (não supor).
 
 ## Plano combinado: voz do Botânico
