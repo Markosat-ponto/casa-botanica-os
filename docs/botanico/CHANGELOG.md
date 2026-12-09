@@ -1,5 +1,13 @@
 # Changelog — Botânico
 
+## 2026-12-09 — Airbnb: lembrete de chegada não vira mais "reserva cancelada"
+
+- Causa: `Airbnb — processar eventos IMAP` marcava cancelamento se o corpo tivesse "cancelad"; o rodapé
+  dos e-mails do Airbnb fala de "noites canceladas" (política de cancelamento).
+- Correção (pyscript `zz_airbnb_lembrete_fix`, backup em `/config/backups_botanico/`): cancelamento só pelo
+  assunto; novo tipo `lembrete` (assunto com "lembrete"/"chega em breve") que avisa os celulares como
+  "Airbnb — lembrete de chegada", sem alerta de nova reserva e sem voz.
+
 ## 2026-12-07 — Voz pela TV Box da sala (Ava Pro)
 
 - App Ava Pro (knoop7, 0.7.8) instalado na TV Box com microfone USB; adicionado ao Home Assistant pela integração ESPHome.
