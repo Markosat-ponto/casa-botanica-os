@@ -1,5 +1,15 @@
 # Changelog — Botânico
 
+## 2026-12-10 — Airbnb: consulta (pergunta) não é mais tratada como reserva
+
+- `Airbnb — detalhes completos no WhatsApp…`: e-mail "X enviou uma consulta" virava "PEDIDO DE RESERVA —
+  PRECISA DA SUA APROVAÇÃO", com datas "bloqueadas" e lembrete a cada 15 min de "nova reserva".
+- Agora há dois tipos: `consulta` (pergunta; aviso "PERGUNTA no Airbnb — ainda NÃO é reserva" com nome,
+  datas, a pergunta, valor e link; sem lembrete repetido) e `pedido` (pedido de reserva; aviso de aprovação
+  com lembrete, como antes).
+- `Airbnb — avisar Theo pelo WhatsApp`: lembrete repetido diz "aviso do Airbnb ainda sem resposta" em vez
+  de "você viu a nova reserva". Lembrete pendente da consulta desligado.
+
 ## 2026-12-09 — Airbnb: lembrete de chegada não vira mais "reserva cancelada"
 
 - Causa: `Airbnb — processar eventos IMAP` marcava cancelamento se o corpo tivesse "cancelad"; o rodapé
