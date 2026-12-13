@@ -1,0 +1,237 @@
+// Casa Botânica — guarda de quarto e preenchimento automático nos cartões de acesso.
+// Criado em 13/12/2026 (Claude), a pedido do Theo, depois que o acesso do
+// Terracota foi gerado por engano no cartão do Oliva.
+//
+// Não altera os cartões originais (oliva-admin-card.js e terracota-admin-card.js):
+// só acrescenta uma seção "Reservas deste quarto" e uma conferência antes de gerar.
+// Para desligar: remover este arquivo dos recursos do painel.
+//
+// Fontes (somente leitura):
+// - calendar.reservas_quarto_oliva / calendar.reservas_quarto_terracota (iCal do Airbnb):
+//   datas, código da reserva e os 4 últimos dígitos do telefone do hóspede.
+// - calendar.reservas_casa_botanica (local): nome do hóspede por código,
+//   gravado pela automação do Airbnb quando chega o e-mail de reserva confirmada.
+(() => {
+  const ROOMS = {
+    'botanica-oliva-acesso': { key: 'oliva', label: 'Oliva', own: 'calendar.reservas_quarto_oliva', other: 'calendar.reservas_quarto_terracota', otherLabel: 'Terracota' },
+    'botanica-terracota-acesso': { key: 'terracota', label: 'Terracota', own: 'calendar.reservas_quarto_terracota', other: 'calendar.reservas_quarto_oliva', otherLabel: 'Oliva' },
+  };
+  const NAMES_CAL = 'calendar.reservas_casa_botanica';
+  const CHECKIN = '14:00';
+  const CHECKOUT = '11:00';
+  const DAY = 86400000;
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const br = (s) => { const [y, m, d] = s.split('-'); return d + '/' + m; };
+  const digits = (s) => String(s || '').replace(/\D/g, '');
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const dayOf = (v) => (typeof v === 'string' ? v : (v && (v.date || v.dateTime) || '')).slice(0, 10);
+
+  async function fetchEvents(hass, entity, from, to) {
+    const path = 'calendars/' + entity + '?start=' + encodeURIComponent(from.toISOString()) + '&end=' + encodeURIComponent(to.toISOString());
+    const list = await hass.callApi('GET', path);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function parseReservations(events) {
+    const out = [];
+    for (const ev of events) {
+      const desc = String(ev.description || '');
+      if (!/reserv/i.test(String(ev.summary || '')) || /not available/i.test(String(ev.summary || ''))) continue;
+      const code = (desc.match(/details\/(HM[A-Z0-9]{6,12})/) || [])[1] || '';
+      const last4 = (desc.match(/Last 4 Digits\)\s*:\s*(\d{4})/i) || [])[1] || '';
+      out.push({ start: dayOf(ev.start), end: dayOf(ev.end), code, last4, name: '' });
+    }
+    return out.sort((a, b) => a.start.localeCompare(b.start));
+  }
+
+  function parseNames(events) {
+    const map = {};
+    for (const ev of events) {
+      const desc = String(ev.description || '');
+      const code = (desc.match(/codigo=(HM[A-Z0-9]{6,12})/) || [])[1];
+      const name = (desc.match(/nome=([^\n]+)/) || [])[1];
+      if (code && name) map[code] = name.trim();
+    }
+    return map;
+  }
+
+  // Reserva que cobre o dia de entrada escolhido no formulário.
+  const covering = (list, startDay) => list.find((r) => startDay >= r.start && startDay < r.end) || list.find((r) => r.start === startDay);
+
+  async function loadReservations(card) {
+    const room = card._cbRoom;
+    const box = card.shadowRoot && card.shadowRoot.getElementById('cb-res-list');
+    if (!box || !card._hass) return;
+    const now = new Date();
+    const from = new Date(now.getTime() - 2 * DAY);
+    const to = new Date(now.getTime() + 60 * DAY);
+    try {
+      const [own, other, names] = await Promise.all([
+        fetchEvents(card._hass, room.own, from, to),
+        fetchEvents(card._hass, room.other, from, to),
+        fetchEvents(card._hass, NAMES_CAL, new Date(now.getTime() - 200 * DAY), new Date(now.getTime() + DAY)).catch(() => []),
+      ]);
+      const nameMap = parseNames(names);
+      const fill = (r) => { r.name = nameMap[r.code] || ''; return r; };
+      const today = ymd(now);
+      card._cbOwn = parseReservations(own).map(fill).filter((r) => r.end >= today);
+      card._cbOther = parseReservations(other).map(fill).filter((r) => r.end >= today);
+      card._cbLoaded = true;
+      renderList(card);
+    } catch (e) {
+      card._cbLoaded = false;
+      box.textContent = 'Não consegui ler as reservas do Airbnb agora. A conferência de quarto fica desligada até recarregar a página.';
+    }
+  }
+
+  function renderList(card) {
+    const room = card._cbRoom;
+    const box = card.shadowRoot.getElementById('cb-res-list');
+    box.replaceChildren();
+    const today = ymd(new Date());
+    if (!card._cbOwn.length) {
+      box.textContent = 'Nenhuma reserva do Airbnb no ' + room.label + ' nos próximos 60 dias.';
+      return;
+    }
+    for (const r of card._cbOwn.slice(0, 5)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'secondary cb-res';
+      const quando = r.start === today ? 'HOJE · ' : (r.start < today ? 'em curso · ' : '');
+      b.textContent = quando + br(r.start) + ' → ' + br(r.end) + ' · ' + (r.name || 'nome ainda não registrado') + (r.last4 ? ' · tel. final ' + r.last4 : '');
+      b.addEventListener('click', () => pick(card, r));
+      box.append(b);
+    }
+  }
+
+  function pick(card, r) {
+    const $ = (id) => card.shadowRoot.getElementById(id);
+    $('start').value = r.start + 'T' + CHECKIN;
+    $('end').value = r.end + 'T' + CHECKOUT;
+    const oldName = $('name').value;
+    $('name').value = r.name || '';
+    const ph = digits($('phone').value);
+    if (r.last4 && ph && !ph.endsWith(r.last4)) $('phone').value = '';
+    const hint = $('cb-res-hint');
+    hint.textContent = 'Preenchido com a reserva ' + (r.code || '') + ' do ' + card._cbRoom.label + '.' +
+      (r.last4 ? ' O telefone dessa reserva termina em ' + r.last4 + '.' : '') +
+      (r.name ? '' : ' Nome não registrado: digite o nome.') +
+      (oldName && oldName !== $('name').value ? ' (Apaguei o nome anterior: ' + oldName + '.)' : '');
+  }
+
+  // Retorna null se pode seguir; senão, a mensagem de bloqueio.
+  function check(card) {
+    if (!card._cbLoaded) return { warn: 'Não consegui conferir as reservas do Airbnb. Confira você mesmo se é o quarto certo antes de continuar.' };
+    const room = card._cbRoom;
+    const $ = (id) => card.shadowRoot.getElementById(id);
+    const startDay = String($('start').value || '').slice(0, 10);
+    const ph = digits($('phone').value);
+    const name = norm($('name').value);
+    const own = covering(card._cbOwn, startDay);
+    const otherSameDay = covering(card._cbOther, startDay);
+    const desc = (r) => (r.name ? r.name + ', ' : '') + br(r.start) + ' a ' + br(r.end) + (r.last4 ? ', tel. final ' + r.last4 : '');
+
+    // 1) Telefone de reserva do outro quarto.
+    if (ph.length >= 4) {
+      const p4 = ph.slice(-4);
+      const ownMatch = card._cbOwn.find((r) => r.last4 === p4);
+      const otherMatch = card._cbOther.find((r) => r.last4 === p4);
+      if (otherMatch && !ownMatch) {
+        return { block: 'Esse telefone é da reserva do ' + room.otherLabel + ' (' + desc(otherMatch) + '). Use o cartão do ' + room.otherLabel + '. Nada foi gerado.' };
+      }
+    }
+    // 2) Nome de hóspede do outro quarto.
+    if (name) {
+      const ownName = card._cbOwn.find((r) => r.name && norm(r.name) === name);
+      const otherName = card._cbOther.find((r) => r.name && norm(r.name) === name);
+      if (otherName && !ownName) {
+        return { block: (otherName.name) + ' reservou o ' + room.otherLabel + ', não o ' + room.label + ' (' + desc(otherName) + '). Use o cartão do ' + room.otherLabel + '. Nada foi gerado.' };
+      }
+    }
+    // 3) Datas sem reserva neste quarto.
+    if (!own) {
+      if (otherSameDay) {
+        return { warn: 'Não há reserva do Airbnb no ' + room.label + ' que entre em ' + br(startDay) + '. Nessa data quem entra é do ' + room.otherLabel + ' (' + desc(otherSameDay) + '). Tem certeza de que é o ' + room.label + '?' };
+      }
+      return { warn: 'Não achei reserva do Airbnb no ' + room.label + ' para ' + br(startDay) + ' (pode ser reserva direta). Continuar?' };
+    }
+    // 4) Telefone que não bate com a reserva do quarto.
+    if (own.last4 && ph.length >= 4 && !ph.endsWith(own.last4)) {
+      return { warn: 'O telefone digitado não termina em ' + own.last4 + ', que é o final do telefone da reserva do ' + room.label + ' (' + desc(own) + '). Continuar mesmo assim?' };
+    }
+    return null;
+  }
+
+  function insertSection(card) {
+    const room = ROOMS[card.localName];
+    if (!room || !card.shadowRoot) return;
+    card._cbRoom = room;
+    const form = card.shadowRoot.getElementById('form');
+    if (!form) return;
+    if (!card.shadowRoot.getElementById('cb-res')) {
+      const sec = document.createElement('section');
+      sec.id = 'cb-res';
+      sec.innerHTML = '<style>#cb-res{margin:14px 0 4px;padding:12px;border:1px solid rgba(127,127,127,.35);border-radius:12px}#cb-res h3{margin:0 0 8px;font-size:14px}#cb-res-list{display:flex;flex-direction:column;gap:8px}#cb-res .cb-res{text-align:left;width:100%;cursor:pointer}#cb-res-hint,#cb-res-alert{font-size:13px;margin:8px 0 0}#cb-res-alert{color:#d9534f;font-weight:650}</style>' +
+        '<h3>Reservas do ' + room.label + ' (Airbnb) · toque para preencher</h3><div id="cb-res-list">Lendo reservas…</div><p id="cb-res-hint"></p><p id="cb-res-alert" role="alert"></p>';
+      form.parentNode.insertBefore(sec, form);
+      card._cbStarted = false;
+    }
+    if (card._hass && !card._cbStarted) {
+      card._cbStarted = true;
+      loadReservations(card);
+    }
+  }
+
+  function patch(tag) {
+    const room = ROOMS[tag];
+    customElements.whenDefined(tag).then(() => {
+      const C = customElements.get(tag);
+      if (!C || C.prototype._cbPatched) return;
+      C.prototype._cbPatched = true;
+      const origRender = C.prototype.render;
+      const origGenerate = C.prototype.generate;
+      const origHass = Object.getOwnPropertyDescriptor(C.prototype, 'hass');
+
+      C.prototype.render = function (...args) {
+        const out = origRender.apply(this, args);
+        insertSection(this);
+        return out;
+      };
+
+      if (origHass && origHass.set) {
+        Object.defineProperty(C.prototype, 'hass', {
+          configurable: true,
+          get: origHass.get,
+          set(h) {
+            origHass.set.call(this, h);
+            if (!this._cbStarted) insertSection(this);
+          },
+        });
+      }
+
+      C.prototype.generate = async function (send) {
+        const alertEl = this.shadowRoot.getElementById('cb-res-alert');
+        if (alertEl) alertEl.textContent = '';
+        if (this._cbRoom) {
+          const r = check(this);
+          if (r && r.block) {
+            if (alertEl) alertEl.textContent = r.block;
+            const fb = this.shadowRoot.getElementById('feedback');
+            if (fb) fb.textContent = r.block;
+            alert(r.block);
+            return;
+          }
+          if (r && r.warn && !confirm(r.warn)) {
+            if (alertEl) alertEl.textContent = 'Cancelado. Nada foi gerado.';
+            return;
+          }
+        }
+        return origGenerate.call(this, send);
+      };
+    });
+  }
+
+  Object.keys(ROOMS).forEach(patch);
+})();

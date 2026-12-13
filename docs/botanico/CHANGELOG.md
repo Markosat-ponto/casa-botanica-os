@@ -1,5 +1,29 @@
 # Changelog — Botânico
 
+## 2026-12-13 — Cartões de acesso: conferência de quarto e preenchimento pela reserva
+
+- Motivo: o acesso de um hóspede do Terracota foi gerado no cartão do Oliva e encerrou o hóspede que
+  estava no Oliva.
+- Novo recurso do painel (módulo inline, fonte em `botanico/ha/www/casa-botanica-hospedes/reserva-guarda.js`).
+  Não mexe nos cartões nem nos pyscripts dos portais.
+- Cada cartão (Oliva/Terracota) ganha "Reservas do <quarto> (Airbnb)": lista as próximas reservas do
+  calendário iCal do próprio quarto. Um toque preenche entrada 14:00, saída 11:00 e o nome, e mostra o final
+  do telefone. O telefone continua sendo digitado, porque o Airbnb só informa os 4 últimos dígitos.
+- Antes de gerar o acesso:
+  - **bloqueia** quando o telefone (4 últimos dígitos) ou o nome é de uma reserva do outro quarto;
+  - **pede confirmação** quando não há reserva neste quarto nas datas (reserva direta passa) ou quando o
+    telefone não bate com a reserva.
+- Nomes: a automação `Airbnb — detalhes completos…` passa a gravar nome+código+quarto em
+  `calendar.reservas_casa_botanica` quando chega "reserva confirmada". Reservas anteriores a hoje aparecem
+  como "nome ainda não registrado", mas a conferência pelo telefone vale para elas.
+- Para desligar: remover o recurso do painel; tirar o passo "Guardar nome do hóspede…" da automação.
+
+## 2026-12-13 — Mensagem na TV do Oliva: barra do navegador
+
+- `script.hospede_mostrar_mensagem_na_tv`: as setas para baixo, que escondem a barra com o endereço, agora
+  são apertadas uma a uma com pausa (4×), repetidas após 15 s e de novo ao reabrir depois do protetor de tela.
+  Backup: `script.hospede_mostrar_mensagem_na_tv_backup_2026_12_13`. Ainda falta confirmar na TV.
+
 ## 2026-12-10 — Airbnb: consulta (pergunta) não é mais tratada como reserva
 
 - `Airbnb — detalhes completos no WhatsApp…`: e-mail "X enviou uma consulta" virava "PEDIDO DE RESERVA —
