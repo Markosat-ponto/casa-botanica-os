@@ -7,7 +7,10 @@
   (`input_datetime.oliva_boas_vindas_na_tv`) e liga `input_boolean.oliva_boas_vindas_pendente`.
   - Às 14h, liga a TV e mostra a mensagem pelo `script.hospede_mostrar_mensagem_na_tv`. Fica até 1 h, sem som.
   - Se o hóspede abrir o portão pelo link no dia do check-in ou no seguinte, a mensagem aparece de novo, uma vez só.
-  - O evento não traz o nome do hóspede, por isso a mensagem é genérica.
+  - Nome na mensagem: ao gerar o acesso, o cartão guarda o primeiro nome digitado em
+    `input_text.oliva_nome_digitado_no_cartao`. A automação copia esse nome para
+    `input_text.oliva_nome_nas_boas_vindas`, mas só se ele foi digitado nos últimos 15 min. Assim fica
+    "Bem-vindo(a) ao Quarto Oliva, <Nome>! 🌿 …". Sem nome, fica a mensagem geral.
   - Desligar a automação desliga tudo.
 - Cartão do Oliva: ícone de TV no topo abre a caixa "Mensagem na TV do quarto", que pede confirmação antes de mostrar.
 - A seção "MENSAGEM NA TV DO QUARTO" saiu da aba HÓSPEDE.

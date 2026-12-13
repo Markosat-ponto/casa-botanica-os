@@ -333,6 +333,12 @@
             return;
           }
         }
+        if (this.localName === 'botanica-oliva-acesso' && this._hass) {
+          // Guarda o primeiro nome para a boas-vindas na TV (13/12).
+          const nmEl = this.shadowRoot.getElementById('name');
+          const first = ((nmEl && nmEl.value) || '').trim().split(/\s+/)[0] || '';
+          try { await this._hass.callService('input_text', 'set_value', { entity_id: 'input_text.oliva_nome_digitado_no_cartao', value: first.slice(0, 60) }); } catch (e) { /* segue sem nome */ }
+        }
         return origGenerate.call(this, send);
       };
     });
