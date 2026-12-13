@@ -243,6 +243,50 @@
     }
   }
 
+
+  // Botão de mensagem na TV no topo do cartão do Oliva (13/12).
+  function tvButton(card) {
+    if (card.localName !== 'botanica-oliva-acesso') return;
+    const root = card.shadowRoot;
+    const hc = root && root.querySelector('ha-card');
+    const head = root && root.querySelector('.cb-head');
+    if (!hc || !head || root.getElementById('cb-tv')) return;
+    const st = document.createElement('style');
+    st.textContent = '.cb-head{position:relative;padding-right:56px}#cb-tv{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:14px;border:1px solid rgba(183,227,107,.45);background:rgba(183,227,107,.10);color:#B7E36B;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}#cb-tv svg{width:24px;height:24px;fill:currentColor}#cb-tv-box{margin:8px 0 4px;padding:12px;border:1px solid rgba(183,227,107,.3);border-radius:14px}#cb-tv-box textarea{width:100%;box-sizing:border-box}#cb-tv-box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#cb-tv-msg{font-size:12px;opacity:.85;margin:6px 0 0}';
+    hc.prepend(st);
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'cb-tv'; b.title = 'Mensagem na TV do Oliva';
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zM6 8h12v2H6zm0 4h8v2H6z"/></svg>';
+    head.append(b);
+    const box = document.createElement('div');
+    box.id = 'cb-tv-box'; box.hidden = true;
+    box.innerHTML = '<label for="cb-tv-text">Mensagem na TV do quarto (fica até 1 h)</label><textarea id="cb-tv-text" rows="2" maxlength="255"></textarea><div class="row"><button type="button" id="cb-tv-send">Mostrar na TV</button><button type="button" id="cb-tv-cancel" class="secondary">Fechar</button></div><p id="cb-tv-msg" role="status"></p>';
+    head.after(box);
+    const $ = (id) => root.getElementById(id);
+    b.addEventListener('click', () => {
+      box.hidden = !box.hidden;
+      if (!box.hidden) {
+        const cur = card._hass && card._hass.states['input_text.hospede_mensagem_para_a_tv'];
+        if (cur && cur.state && !['unknown', 'unavailable'].includes(cur.state) && !$('cb-tv-text').value) $('cb-tv-text').value = cur.state;
+        $('cb-tv-text').focus();
+      }
+    });
+    $('cb-tv-cancel').addEventListener('click', () => { box.hidden = true; });
+    $('cb-tv-send').addEventListener('click', async () => {
+      const msg = $('cb-tv-text').value.trim();
+      if (!msg) { $('cb-tv-msg').textContent = 'Escreva a mensagem primeiro.'; return; }
+      if (!confirm('Mostrar esta mensagem na TV do Oliva agora?')) return;
+      try {
+        $('cb-tv-send').disabled = true;
+        await card._hass.callService('input_text', 'set_value', { entity_id: 'input_text.hospede_mensagem_para_a_tv', value: msg });
+        await card._hass.callService('script', 'turn_on', { entity_id: 'script.hospede_mostrar_mensagem_na_tv' });
+        $('cb-tv-msg').textContent = 'Enviado para a TV. Leva uns segundos para aparecer.';
+      } catch (e) {
+        $('cb-tv-msg').textContent = 'Não consegui enviar: ' + ((e && e.message) || 'erro');
+      } finally { $('cb-tv-send').disabled = false; }
+    });
+  }
+
   function patch(tag) {
     const room = ROOMS[tag];
     customElements.whenDefined(tag).then(() => {
@@ -257,6 +301,7 @@
         const out = origRender.apply(this, args);
         insertSection(this);
         try { compact(this); } catch (e) { /* cartão segue original */ }
+        try { tvButton(this); } catch (e) { /* sem botão de TV */ }
         return out;
       };
 
@@ -266,7 +311,7 @@
           get: origHass.get,
           set(h) {
             origHass.set.call(this, h);
-            if (!this._cbStarted) { insertSection(this); try { compact(this); } catch (e) { /* original */ } }
+            if (!this._cbStarted) { insertSection(this); try { compact(this); tvButton(this); } catch (e) { /* original */ } }
           },
         });
       }
@@ -292,6 +337,125 @@
       };
     });
   }
+
+
+  // Calendário de reservas no estilo da casa (custom:casa-botanica-reservas).
+  const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const CAL_ROOMS = [
+    { label: 'Oliva', entity: 'calendar.reservas_quarto_oliva', color: '#B7E36B' },
+    { label: 'Terracota', entity: 'calendar.reservas_quarto_terracota', color: '#E4632A' },
+  ];
+  class CasaBotanicaReservas extends HTMLElement {
+    setConfig(c) { this._config = c || {}; }
+    getCardSize() { return 7; }
+    getGridOptions() { return { columns: 'full', rows: 'auto' }; }
+    set hass(h) {
+      this._hass = h;
+      if (!this._built) { this._built = true; const n = new Date(); this._y = n.getFullYear(); this._m = n.getMonth(); this.build(); this.load(); }
+    }
+    build() {
+      const r = this.attachShadow({ mode: 'open' });
+      r.innerHTML = '<style>' +
+        ':host{display:block}' +
+        '.card{background:linear-gradient(145deg,rgba(8,11,7,.97),rgba(18,28,14,.82));border:1px solid rgba(183,227,107,.28);border-radius:20px;box-shadow:0 0 16px rgba(183,227,107,.08);padding:16px;color:#F2F6F6;font-family:inherit}' +
+        '.top{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+        '.top h3{margin:0;font-size:18px;font-weight:800;letter-spacing:.3px;}' +
+        '.nav{display:flex;gap:6px}.nav button{width:36px;height:36px;border-radius:12px;border:1px solid rgba(183,227,107,.3);background:rgba(255,255,255,.04);color:#DCE8EA;cursor:pointer;font-size:16px}' +
+        '.nav .today{width:auto;padding:0 12px;font-size:12px;font-weight:700}' +
+        '.legend{display:flex;gap:14px;margin:10px 0 8px;font-size:12px;color:#9DB0B3}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}' +
+        '.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}' +
+        '.dow{font-size:11px;color:#8EA5A8;text-align:center;font-weight:700;padding:4px 0}' +
+        '.day{min-height:52px;border-radius:12px;background:rgba(255,255,255,.03);padding:4px 3px 3px;cursor:pointer;display:flex;flex-direction:column;gap:2px;border:1px solid transparent}' +
+        '.day.out{opacity:.3}.day.today{border-color:rgba(183,227,107,.7)}.day.sel{background:rgba(183,227,107,.12)}' +
+        '.n{font-size:12px;font-weight:700;color:#DCE8EA;padding-left:3px}' +
+        '.bar{height:6px;border-radius:3px}.bar.s{margin-left:45%;border-radius:3px 0 0 3px}.bar.e{margin-right:45%;border-radius:0 3px 3px 0}' +
+        '.list{margin-top:12px;display:flex;flex-direction:column;gap:6px}' +
+        '.item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:13px}' +
+        '.dot{width:10px;height:10px;border-radius:50%;flex:none}.item b{font-weight:700}.item span{color:#9DB0B3;margin-left:auto;font-size:12px;text-align:right}' +
+        '.muted{color:#9DB0B3;font-size:12px;margin:8px 2px 0}' +
+        '</style><div class="card"><div class="top"><h3 id="t"></h3><div class="nav"><button class="today" id="hoje">Hoje</button><button id="prev">‹</button><button id="next">›</button></div></div>' +
+        '<div class="legend">' + CAL_ROOMS.map((x) => '<span><i style="background:' + x.color + '"></i>' + x.label + '</span>').join('') + '</div>' +
+        '<div class="grid" id="g"></div><div class="list" id="l"></div></div>';
+      const $ = (id) => r.getElementById(id);
+      $('prev').onclick = () => { this._m--; if (this._m < 0) { this._m = 11; this._y--; } this._sel = null; this.load(); };
+      $('next').onclick = () => { this._m++; if (this._m > 11) { this._m = 0; this._y++; } this._sel = null; this.load(); };
+      $('hoje').onclick = () => { const n = new Date(); this._y = n.getFullYear(); this._m = n.getMonth(); this._sel = null; this.load(); };
+    }
+    async load() {
+      const first = new Date(this._y, this._m, 1);
+      const from = new Date(first.getTime() - 7 * DAY);
+      const to = new Date(this._y, this._m + 1, 8);
+      const seq = (this._seq = (this._seq || 0) + 1);
+      try {
+        const [names, ...lists] = await Promise.all([
+          fetchEvents(this._hass, NAMES_CAL, new Date(Date.now() - 200 * DAY), new Date(Date.now() + DAY)).catch(() => []),
+          ...CAL_ROOMS.map((x) => fetchEvents(this._hass, x.entity, from, to)),
+        ]);
+        if (seq !== this._seq) return;
+        const nm = parseNames(names);
+        this._res = [];
+        lists.forEach((evs, i) => parseReservations(evs).forEach((r) => { r.name = nm[r.code] || ''; r.room = CAL_ROOMS[i]; this._res.push(r); }));
+        this._err = false;
+      } catch (e) { this._res = []; this._err = true; }
+      this.draw();
+    }
+    draw() {
+      const r = this.shadowRoot;
+      r.getElementById('t').textContent = MESES[this._m].charAt(0).toUpperCase() + MESES[this._m].slice(1) + ' de ' + this._y;
+      const g = r.getElementById('g');
+      g.replaceChildren();
+      ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((d) => { const e = document.createElement('div'); e.className = 'dow'; e.textContent = d; g.append(e); });
+      const first = new Date(this._y, this._m, 1);
+      const start = new Date(this._y, this._m, 1 - first.getDay());
+      const today = ymd(new Date());
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        if (i >= 35 && d.getMonth() !== this._m) break;
+        const k = ymd(d);
+        const cell = document.createElement('div');
+        cell.className = 'day' + (d.getMonth() !== this._m ? ' out' : '') + (k === today ? ' today' : '') + (k === this._sel ? ' sel' : '');
+        const n = document.createElement('div'); n.className = 'n'; n.textContent = d.getDate(); cell.append(n);
+        for (const room of CAL_ROOMS) {
+          const res = this._res.find((x) => x.room === room && k >= x.start && k <= x.end);
+          const bar = document.createElement('div');
+          bar.className = 'bar';
+          if (res) {
+            bar.style.background = room.color;
+            if (k === res.start) bar.classList.add('s');
+            if (k === res.end) bar.classList.add('e');
+          }
+          cell.append(bar);
+        }
+        cell.onclick = () => { this._sel = this._sel === k ? null : k; this.draw(); };
+        g.append(cell);
+      }
+      const l = r.getElementById('l');
+      l.replaceChildren();
+      let items, empty;
+      if (this._sel) {
+        items = this._res.filter((x) => this._sel >= x.start && this._sel <= x.end);
+        empty = 'Ninguém no dia ' + br(this._sel) + '.';
+      } else {
+        items = this._res.filter((x) => x.end >= today).slice().sort((a, b) => a.start.localeCompare(b.start)).slice(0, 4);
+        empty = 'Sem reservas próximas neste período.';
+      }
+      if (this._err) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Não consegui ler as reservas agora.'; l.append(p); return; }
+      if (!items.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = empty; l.append(p); return; }
+      for (const x of items) {
+        const it = document.createElement('div'); it.className = 'item';
+        const dot = document.createElement('i'); dot.className = 'dot'; dot.style.background = x.room.color;
+        const b = document.createElement('b'); b.textContent = x.room.label + (x.name ? ' · ' + x.name.split(' ')[0] : '');
+        const sp = document.createElement('span');
+        const sel = this._sel;
+        const tag = sel ? (sel === x.start ? 'entra · ' : sel === x.end ? 'sai · ' : '') : (x.start === today ? 'entra hoje · ' : x.start < today ? 'no quarto · ' : '');
+        sp.textContent = tag + br(x.start) + ' → ' + br(x.end) + (x.last4 ? ' · tel. ' + x.last4 : '');
+        it.append(dot, b, sp); l.append(it);
+      }
+    }
+  }
+  if (!customElements.get('casa-botanica-reservas')) customElements.define('casa-botanica-reservas', CasaBotanicaReservas);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: 'casa-botanica-reservas', name: 'Casa Botânica — reservas', description: 'Calendário de reservas do Oliva e do Terracota.' });
 
   Object.keys(ROOMS).forEach(patch);
 })();

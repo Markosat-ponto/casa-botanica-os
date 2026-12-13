@@ -1,5 +1,23 @@
 # Changelog — Botânico
 
+## 2026-12-13 — Boas-vindas automáticas na TV do Oliva, botão de TV no cartão e calendário novo
+
+- Nova automação "Oliva: boas-vindas automáticas na TV". Quando o acesso do Oliva é gerado no cartão
+  (evento `botanico_acesso_hospede`), ela agenda a boas-vindas para as 14h do dia do check-in
+  (`input_datetime.oliva_boas_vindas_na_tv`) e liga `input_boolean.oliva_boas_vindas_pendente`.
+  - Às 14h, liga a TV e mostra a mensagem pelo `script.hospede_mostrar_mensagem_na_tv`. Fica até 1 h, sem som.
+  - Se o hóspede abrir o portão pelo link no dia do check-in ou no seguinte, a mensagem aparece de novo, uma vez só.
+  - O evento não traz o nome do hóspede, por isso a mensagem é genérica.
+  - Desligar a automação desliga tudo.
+- Cartão do Oliva: ícone de TV no topo abre a caixa "Mensagem na TV do quarto", que pede confirmação antes de mostrar.
+- A seção "MENSAGEM NA TV DO QUARTO" saiu da aba HÓSPEDE.
+- O simulador de hóspede foi para a subpágina `/casa-botanica/simulador`. Na aba HÓSPEDE ficou um botão que leva até ele.
+- O calendário padrão do HA foi trocado pelo cartão `custom:casa-botanica-reservas` (mesmo módulo), no estilo da casa:
+  - mês com barras do Oliva (verde) e do Terracota (laranja), com meia barra nos dias de entrada e saída;
+  - um toque num dia mostra quem está nele;
+  - sem toque, mostra as próximas 4 reservas.
+- Backup do painel antes da mudança: guardado fora do repositório (painel tinha hash 06fb64e5848943f2).
+
 ## 2026-12-13 — Cartões de acesso: conferência de quarto e preenchimento pela reserva
 
 - Motivo: o acesso de um hóspede do Terracota foi gerado no cartão do Oliva e encerrou o hóspede que
