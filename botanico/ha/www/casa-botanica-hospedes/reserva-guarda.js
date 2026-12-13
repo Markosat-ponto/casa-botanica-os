@@ -76,8 +76,8 @@
       const nameMap = parseNames(names);
       const fill = (r) => { r.name = nameMap[r.code] || ''; return r; };
       const today = ymd(now);
-      card._cbOwn = parseReservations(own).map(fill).filter((r) => r.end >= today);
-      card._cbOther = parseReservations(other).map(fill).filter((r) => r.end >= today);
+      card._cbOwn = parseReservations(own).map(fill).filter((r) => r.end > today);
+      card._cbOther = parseReservations(other).map(fill).filter((r) => r.end > today);
       card._cbLoaded = true;
       renderList(card);
     } catch (e) {
@@ -92,15 +92,16 @@
     box.replaceChildren();
     const today = ymd(new Date());
     if (!card._cbOwn.length) {
-      box.textContent = 'Nenhuma reserva do Airbnb no ' + room.label + ' nos próximos 60 dias.';
+      box.textContent = 'Sem reservas do Airbnb nos próximos 60 dias.';
       return;
     }
-    for (const r of card._cbOwn.slice(0, 5)) {
+    for (const r of card._cbOwn.slice(0, 3)) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'secondary cb-res';
-      const quando = r.start === today ? 'HOJE · ' : (r.start < today ? 'em curso · ' : '');
-      b.textContent = quando + br(r.start) + ' → ' + br(r.end) + ' · ' + (r.name || 'nome ainda não registrado') + (r.last4 ? ' · tel. final ' + r.last4 : '');
+      b.className = 'cb-res' + (r.start === today ? ' cb-hoje' : '');
+      const quando = r.start === today ? 'Hoje' : (r.start < today ? 'Em curso' : br(r.start));
+      b.textContent = quando + (r.name ? ' · ' + r.name.split(' ')[0] : '');
+      b.title = br(r.start) + ' a ' + br(r.end) + (r.name ? ' · ' + r.name : '') + (r.last4 ? ' · tel. final ' + r.last4 : '');
       b.addEventListener('click', () => pick(card, r));
       box.append(b);
     }
@@ -115,10 +116,8 @@
     const ph = digits($('phone').value);
     if (r.last4 && ph && !ph.endsWith(r.last4)) $('phone').value = '';
     const hint = $('cb-res-hint');
-    hint.textContent = 'Preenchido com a reserva ' + (r.code || '') + ' do ' + card._cbRoom.label + '.' +
-      (r.last4 ? ' O telefone dessa reserva termina em ' + r.last4 + '.' : '') +
-      (r.name ? '' : ' Nome não registrado: digite o nome.') +
-      (oldName && oldName !== $('name').value ? ' (Apaguei o nome anterior: ' + oldName + '.)' : '');
+    hint.textContent = br(r.start) + ' a ' + br(r.end) + (r.last4 ? ' · telefone termina em ' + r.last4 : '') +
+      (r.name ? '' : ' · digite o nome');
   }
 
   // Retorna null se pode seguir; senão, a mensagem de bloqueio.
@@ -173,8 +172,8 @@
     if (!card.shadowRoot.getElementById('cb-res')) {
       const sec = document.createElement('section');
       sec.id = 'cb-res';
-      sec.innerHTML = '<style>#cb-res{margin:14px 0 4px;padding:12px;border:1px solid rgba(127,127,127,.35);border-radius:12px}#cb-res h3{margin:0 0 8px;font-size:14px}#cb-res-list{display:flex;flex-direction:column;gap:8px}#cb-res .cb-res{text-align:left;width:100%;cursor:pointer}#cb-res-hint,#cb-res-alert{font-size:13px;margin:8px 0 0}#cb-res-alert{color:#d9534f;font-weight:650}</style>' +
-        '<h3>Reservas do ' + room.label + ' (Airbnb) · toque para preencher</h3><div id="cb-res-list">Lendo reservas…</div><p id="cb-res-hint"></p><p id="cb-res-alert" role="alert"></p>';
+      sec.innerHTML = '<style>#cb-res{margin:10px 0 4px}#cb-res-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}#cb-res-row>span{font-size:13px;opacity:.8}#cb-res-list{display:contents;font-size:13px}#cb-res .cb-res{cursor:pointer;font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit}#cb-res .cb-hoje{border-color:currentColor;font-weight:700}#cb-res-hint,#cb-res-alert{font-size:12px;margin:6px 0 0;opacity:.85}#cb-res-hint:empty,#cb-res-alert:empty{display:none}#cb-res-alert{color:#d9534f;font-weight:650;opacity:1}</style>' +
+        '<div id="cb-res-row"><span>Reserva:</span><div id="cb-res-list">…</div></div><p id="cb-res-hint"></p><p id="cb-res-alert" role="alert"></p>';
       form.parentNode.insertBefore(sec, form);
       card._cbStarted = false;
     }
