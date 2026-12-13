@@ -70,6 +70,12 @@ fotocélula (a maioria tem) e se já existe uma instalada e não ligada.
 
 ## Próximas fases (para o próximo agente)
 
+- **Terracota: boas-vindas na TV quando o quarto tiver TV** (Theo, 13/12). Copiar o que o Oliva já tem:
+  - automação "Oliva: boas-vindas automáticas na TV" e helpers `input_datetime`/`input_boolean`/`input_text` equivalentes;
+  - nome do hóspede guardado pelo cartão (trecho do `generate` em `reserva-guarda.js`);
+  - ícone de TV no topo do cartão (`tvButton`, hoje só para o Oliva);
+  - script de mostrar mensagem apontando para a TV nova.
+
 1. Etapa A no HA (após aprovação).
 2. Integrar a caixa de mensagem do painel ao evento `botanico_mensagem`.
 3. Classificador LLM com saída validada (`intents.validar_saida_llm`).
