@@ -16,6 +16,11 @@
 - Nomes: a automação `Airbnb — detalhes completos…` passa a gravar nome+código+quarto em
   `calendar.reservas_casa_botanica` quando chega "reserva confirmada". Reservas anteriores a hoje aparecem
   como "nome ainda não registrado", mas a conferência pelo telefone vale para elas.
+- Reservas em botões pequenos numa linha (data ou "Hoje" + primeiro nome, no máximo 3).
+- Arrumação dos cartões (mesmo módulo, sem mexer nos arquivos originais): texto do topo encurtado;
+  resultado logo abaixo do formulário; "Lembrete de checkout" (com o resumo no título), "Atividade",
+  "Mensagem para Airbnb" e "Encerrar acesso do quarto" recolhidos no fim. O botão Encerrar saiu de perto
+  dos botões de gerar.
 - Para desligar: remover o recurso do painel; tirar o passo "Guardar nome do hóspede…" da automação.
 
 ## 2026-12-13 — Mensagem na TV do Oliva: barra do navegador

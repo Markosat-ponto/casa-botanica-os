@@ -183,6 +183,66 @@
     }
   }
 
+
+  // Arrumação do cartão (13/12): o essencial em cima, o resto recolhido.
+  function compact(card) {
+    const root = card.shadowRoot;
+    const hc = root && root.querySelector('ha-card');
+    const form = root && root.getElementById('form');
+    if (!hc || !form || hc.dataset.cbCompact) return;
+    hc.dataset.cbCompact = '1';
+    const $ = (id) => root.getElementById(id);
+    const st = document.createElement('style');
+    st.textContent = '.cb-fold{border-top:1px solid rgba(127,127,127,.3);margin-top:4px}.cb-fold>summary{cursor:pointer;padding:14px 0;font-weight:650;list-style:none;display:flex;justify-content:space-between;gap:10px}.cb-fold>summary::after{content:"▸";opacity:.6}.cb-fold[open]>summary::after{content:"▾"}.cb-fold>summary small{font-weight:400;opacity:.75;text-align:right}.cb-fold #checkout-summary{margin:0}#cb-info{font-size:12px;opacity:.7;margin:4px 0 0}';
+    hc.prepend(st);
+    // Texto longo do topo vira uma linha curta.
+    for (const p of Array.from(hc.children)) {
+      if (p.tagName === 'P' && !p.id && /6 números/.test(p.textContent)) {
+        p.id = 'cb-info';
+        p.textContent = 'Código de 6 números · o link vai numa mensagem e o código em outra.';
+      }
+    }
+    // Resultado logo abaixo do formulário.
+    let after = form;
+    for (const id of ['feedback', 'result']) {
+      const el = $(id);
+      if (el) { after.after(el); after = el; }
+    }
+    const fold = (title, nodes, id) => {
+      const d = document.createElement('details');
+      d.className = 'cb-fold';
+      if (id) d.id = id;
+      const sm = document.createElement('summary');
+      sm.textContent = title;
+      d.append(sm);
+      nodes.filter(Boolean).forEach((n) => d.append(n));
+      hc.append(d);
+      return d;
+    };
+    // Lembrete de checkout recolhido, com o resumo visível no título.
+    const ck = $('checkout-panel');
+    if (ck) {
+      const h = ck.querySelector('h3');
+      if (h) h.hidden = true;
+      const d = fold('Lembrete de checkout', [ck]);
+      const sum = $('checkout-summary');
+      if (sum) { const small = document.createElement('small'); small.append(sum); d.querySelector('summary').append(small); }
+    }
+    // Painéis que já eram recolhidos vão para baixo, na mesma ordem.
+    for (const id of ['activity-panel', 'airbnb-panel']) {
+      const el = $(id);
+      if (el) { el.classList.add('cb-fold'); const sm = el.querySelector('summary'); if (sm) sm.removeAttribute('style'); hc.append(el); }
+    }
+    // Encerrar fica guardado no fim, longe dos botões de gerar.
+    const close = $('close');
+    if (close) {
+      const d = fold('Encerrar acesso do quarto', []);
+      const p = document.createElement('p');
+      p.textContent = 'Encerra na hora o acesso de quem está no quarto.';
+      d.append(p, close);
+    }
+  }
+
   function patch(tag) {
     const room = ROOMS[tag];
     customElements.whenDefined(tag).then(() => {
@@ -196,6 +256,7 @@
       C.prototype.render = function (...args) {
         const out = origRender.apply(this, args);
         insertSection(this);
+        try { compact(this); } catch (e) { /* cartão segue original */ }
         return out;
       };
 
@@ -205,7 +266,7 @@
           get: origHass.get,
           set(h) {
             origHass.set.call(this, h);
-            if (!this._cbStarted) insertSection(this);
+            if (!this._cbStarted) { insertSection(this); try { compact(this); } catch (e) { /* original */ } }
           },
         });
       }
