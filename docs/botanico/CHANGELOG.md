@@ -1,5 +1,16 @@
 # Changelog — Botânico
 
+## 2026-12-18 — WhatsApp voltou a enviar
+
+- De 11/12 a 15/12, todo envio pelo gateway do WhatsApp era recusado pelo servidor (erro 479,
+  sessão de aparelho desatualizada).
+- O último erro foi em 15/12 às 02:57. Nesse período o gateway se atualizou sozinho até a versão 2.3.1.
+- Nos registros de 15/12 a 18/12 não há nenhum 479 nem mensagem recusada. Saíram acesso de hóspede,
+  avisos do Vigia, "Chegando em casa" e respostas ao Theo.
+- Não foi preciso apagar a sessão nem ler QR code de novo.
+- Fica pendente: o portal ainda mostra "aceito pelo WhatsApp" mesmo quando o servidor recusa depois.
+  O WhatsApp não avisa o Home Assistant dessa recusa.
+
 ## 2026-12-13 — Boas-vindas automáticas na TV do Oliva, botão de TV no cartão e calendário novo
 
 - Nova automação "Oliva: boas-vindas automáticas na TV". Quando o acesso do Oliva é gerado no cartão
