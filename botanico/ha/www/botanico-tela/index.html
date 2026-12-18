@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOTÂNICO — Tela da Sala</title>
+<!--
+  BOTÂNICO — Tela da Sala, versão leve (07/12/2026).
+  Feita para a TV Box da sala (Android 7, navegador Chrome 55): não usa o painel
+  do Home Assistant nem login. Lê só estado.json (estado do satélite de voz e
+  clima), que o pyscript zz_tela_sala_estado.py grava. Não aciona nada na casa.
+  Funciona na horizontal e na vertical.
+-->
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#050805}
+body{color:#e9efd6;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;cursor:none;
+  -webkit-user-select:none;user-select:none}
+#tela{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;
+  background:radial-gradient(ellipse at 30% 70%,#1b2614 0%,#0b120a 55%,#050805 100%);
+  -webkit-transition:opacity 2s;transition:opacity 2s}
+#tela.noite{opacity:.38}
+#palco{position:absolute;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;
+  -webkit-flex-direction:row;flex-direction:row;-webkit-transition:-webkit-transform 4s;transition:transform 4s}
+#mascote{position:relative;width:52%;height:100%;display:-webkit-flex;display:flex;
+  -webkit-align-items:flex-end;align-items:flex-end;-webkit-justify-content:center;justify-content:center}
+#bot{position:relative;height:94%;width:100%}
+#aura{position:absolute;top:18%;left:10%;right:10%;bottom:2%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 60%,rgba(155,176,67,.32),rgba(155,176,67,0) 70%)}
+#corpo{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
+  -webkit-transform-origin:50% 92%;transform-origin:50% 92%;
+  -webkit-filter:drop-shadow(0 0 18px rgba(155,176,67,.4));filter:drop-shadow(0 0 18px rgba(155,176,67,.4));
+  -webkit-animation:respira 6s ease-in-out infinite;animation:respira 6s ease-in-out infinite}
+#marca{position:absolute;top:9%;right:14%;width:58px;height:58px;line-height:56px;text-align:center;border-radius:50%;
+  border:2px solid #b7e36b;color:#b7e36b;background:rgba(18,21,13,.8);font:700 28px/56px Arial,sans-serif;display:none}
+#info{width:48%;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;
+  -webkit-justify-content:center;justify-content:center;padding-right:6vw;box-sizing:border-box}
+#nome{font-size:2.2vh;letter-spacing:.55em;color:#a3b36b;font-weight:600;margin-bottom:2vh}
+#hora{font-size:20vh;line-height:.9;font-weight:200;color:#f2f5e4;text-shadow:0 0 40px rgba(155,176,67,.2)}
+#data{font-size:3.6vh;color:#cfd8b4;margin-top:2.2vh}
+#clima{margin-top:3vh}
+#temp{font-size:7vh;font-weight:300;color:#f2f5e4;margin-right:1.4vw}
+#cond{font-size:3vh;color:#b9c49a}
+#estado{min-height:5vh;margin-top:3vh;font-size:3.4vh;color:#b7e36b;letter-spacing:.04em}
+#dica{position:absolute;right:3vw;bottom:3vh;font-size:1.9vh;color:#7f8b63;letter-spacing:.08em}
+
+/* estados (mesmas cores do Agente Central) */
+.listening #aura{background:radial-gradient(ellipse at 50% 60%,rgba(183,227,107,.38),rgba(183,227,107,0) 70%);
+  -webkit-animation:pulsa 1.6s ease-in-out infinite;animation:pulsa 1.6s ease-in-out infinite}
+.listening #corpo{-webkit-filter:drop-shadow(0 0 22px rgba(183,227,107,.5));filter:drop-shadow(0 0 22px rgba(183,227,107,.5));
+  -webkit-animation:ouve 2.2s ease-in-out infinite;animation:ouve 2.2s ease-in-out infinite}
+.understanding #aura{background:radial-gradient(ellipse at 50% 60%,rgba(217,180,139,.34),rgba(217,180,139,0) 70%)}
+.understanding #corpo{-webkit-filter:drop-shadow(0 0 18px rgba(217,180,139,.45));filter:drop-shadow(0 0 18px rgba(217,180,139,.45));
+  -webkit-animation:pensa 3s ease-in-out infinite;animation:pensa 3s ease-in-out infinite}
+.responding #aura{background:radial-gradient(ellipse at 50% 60%,rgba(192,211,154,.34),rgba(192,211,154,0) 70%)}
+.responding #corpo{-webkit-animation:fala 1.1s ease-in-out infinite;animation:fala 1.1s ease-in-out infinite}
+.offline #aura{background:radial-gradient(ellipse at 50% 60%,rgba(228,99,42,.22),rgba(228,99,42,0) 70%)}
+.offline #corpo{-webkit-filter:grayscale(.45) brightness(.8);filter:grayscale(.45) brightness(.8)}
+.understanding #marca{border-color:#d9b48b;color:#d9b48b}
+.offline #marca{border-color:#e4632a;color:#e4632a}
+.understanding #estado{color:#d9b48b}
+.offline #estado{color:#e4632a}
+
+@-webkit-keyframes respira{0%,100%{-webkit-transform:translateY(0) scale(1)}50%{-webkit-transform:translateY(-6px) scale(1.008)}}
+@keyframes respira{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.008)}}
+@-webkit-keyframes ouve{0%,100%{-webkit-transform:rotate(-1.5deg) translateY(-2px) scale(1.02)}50%{-webkit-transform:rotate(1deg) translateY(-6px) scale(1.025)}}
+@keyframes ouve{0%,100%{transform:rotate(-1.5deg) translateY(-2px) scale(1.02)}50%{transform:rotate(1deg) translateY(-6px) scale(1.025)}}
+@-webkit-keyframes pensa{0%,100%{-webkit-transform:rotate(2deg)}50%{-webkit-transform:rotate(-2deg) translateY(-3px)}}
+@keyframes pensa{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-2deg) translateY(-3px)}}
+@-webkit-keyframes fala{0%,100%{-webkit-transform:translateY(0) rotate(-.3deg)}50%{-webkit-transform:translateY(-5px) rotate(.3deg)}}
+@keyframes fala{0%,100%{transform:translateY(0) rotate(-.3deg)}50%{transform:translateY(-5px) rotate(.3deg)}}
+@-webkit-keyframes pulsa{0%,100%{-webkit-transform:scale(1);opacity:.85}50%{-webkit-transform:scale(1.1);opacity:1}}
+@keyframes pulsa{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.1);opacity:1}}
+
+/* monitor em pé */
+@media (orientation:portrait){
+  #palco{display:block}
+  #mascote{position:absolute;left:0;right:0;bottom:0;width:100%;height:60vh}
+  #bot{height:100%}
+  #info{width:100%;-webkit-align-items:center;align-items:center;text-align:center;padding:6vh 6vw 0}
+  #nome{font-size:1.6vh;margin-bottom:1.2vh}
+  #hora{font-size:13vh}
+  #data{font-size:2.4vh;margin-top:1.4vh}
+  #clima{margin-top:1.6vh}
+  #temp{font-size:4.6vh}
+  #cond{font-size:2.1vh}
+  #estado{margin-top:1.2vh;font-size:2.4vh;min-height:3.4vh}
+  #marca{width:7vw;height:7vw;line-height:7vw;font-size:3.6vw}
+  #dica{display:none}
+}
+</style>
+</head>
+<body>
+<div id="tela">
+  <div id="palco">
+    <div id="mascote">
+      <div id="bot"><div id="aura"></div><img id="corpo" src="mascote-corpo-inteiro.webp" alt="BOTÂNICO"><div id="marca"></div></div>
+    </div>
+    <div id="info">
+      <div id="nome">BOTÂNICO</div>
+      <div id="hora">--:--</div>
+      <div id="data"></div>
+      <div id="clima"><span id="temp"></span><span id="cond"></span></div>
+      <div id="estado"></div>
+    </div>
+  </div>
+  <div id="dica">Casa Botânica</div>
+</div>
+<script>
+(function () {
+  var MAPA = { idle: "rest", listening: "listening", processing: "understanding", responding: "responding" };
+  var TEXTO = { listening: "Estou ouvindo", understanding: "Pensando…", offline: "Voz desconectada" };
+  var MARCA = { understanding: "…", offline: "!" };
+  var COND = { "clear-night": "Céu limpo", cloudy: "Nublado", fog: "Neblina", hail: "Granizo",
+    lightning: "Raios", "lightning-rainy": "Tempestade", partlycloudy: "Parcialmente nublado",
+    pouring: "Chuva forte", rainy: "Chuva", snowy: "Neve", "snowy-rainy": "Chuva e neve",
+    sunny: "Ensolarado", windy: "Ventando", "windy-variant": "Ventando", exceptional: "Tempo instável" };
+  var DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
+    "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  var $ = function (id) { return document.getElementById(id); };
+  var atual = "", falhas = 0;
+
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+
+  // Hora de Brasília (UTC-3, sem horário de verão) calculada aqui, sem depender
+  // do fuso configurado na TV Box (que estava em Portugal e mostrava 3h a mais).
+  function agora() {
+    var b = new Date(Date.now() - 3 * 3600000);
+    return { h: b.getUTCHours(), m: b.getUTCMinutes(), dia: b.getUTCDay(),
+             data: b.getUTCDate(), mes: b.getUTCMonth() };
+  }
+
+  function relogio() {
+    var d = agora(), h = d.h, m = d.m;
+    $("hora").textContent = dois(h) + ":" + dois(m);
+    $("data").textContent = DIAS[d.dia] + ", " + d.data + " de " + MESES[d.mes];
+    $("tela").className = (h >= 23 || h < 6) ? "noite" : "";
+    // desloca alguns pixels por minuto para não marcar a tela
+    var t = "translate(" + ((m % 5) * 3 - 6) + "px," + ((m % 3) * 3 - 3) + "px)";
+    $("palco").style.webkitTransform = t;
+    $("palco").style.transform = t;
+  }
+
+  function aplicar(st) {
+    if (st === atual) return;
+    atual = st;
+    $("bot").className = st;
+    $("info").className = st;
+    $("mascote").className = st;
+    document.body.className = st;
+    var mk = MARCA[st] || "";
+    $("marca").textContent = mk;
+    $("marca").style.display = mk ? "block" : "none";
+    $("estado").textContent = TEXTO[st] || "";
+  }
+
+  function ler() {
+    var x = new XMLHttpRequest();
+    x.open("GET", "estado.json?_=" + Date.now(), true);
+    x.timeout = 4000;
+    x.onload = function () {
+      if (x.status !== 200) { erro(); return; }
+      var e;
+      try { e = JSON.parse(x.responseText); } catch (err) { erro(); return; }
+      falhas = 0;
+      var sat = e.satelite || "";
+      // sem aviso de "voz desconectada": a tela funciona sem o satélite
+      aplicar(MAPA[sat] || "rest");
+      $("temp").textContent = (e.temperatura === null || e.temperatura === undefined) ? "" : Math.round(e.temperatura) + "°";
+      $("cond").textContent = COND[e.clima] || "";
+    };
+    x.onerror = erro;
+    x.ontimeout = erro;
+    x.send();
+  }
+
+  function erro() {
+    falhas++;
+  }
+
+  relogio();
+  ler();
+  setInterval(relogio, 15000);
+  setInterval(ler, 1000);
+  // recarrega a página de madrugada uma vez por dia, para pegar atualizações
+  setInterval(function () {
+    var d = agora();
+    if (d.h === 4 && d.m === 0) location.reload();
+  }, 60000);
+})();
+</script>
+</body>
+</html>
