@@ -1,5 +1,13 @@
 # Changelog — Botânico
 
+## 2026-12-19 — Vigia do WhatsApp (escrito, instalação pendente)
+
+- Novo `botanico/ha/pyscript/whatsapp_vigia.py`: a cada 10 min lê os registros do WhatsApp Gateway
+  (só leitura) e, se aparecer envio recusado (erro 479), dispara `botanico_whatsapp_envio_recusado`.
+- `whatsapp_vigia_automacao.yaml`: avisa o Theo pelo app do HA no iPhone e no Realme, mais aviso no
+  painel. Nunca pelo WhatsApp. No máximo 1 aviso a cada 30 min. Na primeira leitura não avisa erro antigo.
+- **Ainda não instalado no HA:** a conexão do Claude com o Home Assistant caiu (502) na hora de salvar.
+
 ## 2026-12-18 — WhatsApp voltou a enviar
 
 - De 11/12 a 15/12, todo envio pelo gateway do WhatsApp era recusado pelo servidor (erro 479,

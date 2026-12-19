@@ -1,0 +1,29 @@
+# Automação que acompanha o pyscript whatsapp_vigia.py (a criar no HA junto com ele).
+# Avisa o Theo pelo app do Home Assistant, nunca pelo WhatsApp.
+alias: "WhatsApp — vigia de envio recusado"
+description: "Avisa no celular quando o WhatsApp do Botânico recusa envio (erro 479). Desligar esta automação desliga o aviso."
+mode: single
+max_exceeded: silent
+triggers:
+  - trigger: event
+    event_type: botanico_whatsapp_envio_recusado
+actions:
+  - action: notify.mobile_app_iphone
+    continue_on_error: true
+    data:
+      title: "WhatsApp do Botânico parou de enviar"
+      message: "O servidor do WhatsApp recusou {{ trigger.event.data.quantidade }} envio(s). Hóspede pode não ter recebido código ou link. Confira e mande por outro meio."
+      data:
+        push:
+          interruption-level: time-sensitive
+  - action: notify.mobile_app_realme_theo_android
+    continue_on_error: true
+    data:
+      title: "WhatsApp do Botânico parou de enviar"
+      message: "O servidor do WhatsApp recusou {{ trigger.event.data.quantidade }} envio(s). Hóspede pode não ter recebido código ou link."
+  - action: persistent_notification.create
+    data:
+      notification_id: whatsapp_vigia
+      title: "WhatsApp do Botânico parou de enviar"
+      message: "Envio recusado pelo servidor (erro 479) às {{ now().strftime('%d/%m %H:%M') }}. Se repetir, reconectar a sessão do WhatsApp Gateway."
+  - delay: "00:30:00"
